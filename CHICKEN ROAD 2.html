@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chicken Road — BD WIN 71 CLUB</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+  body { background:#000; font-family:'Segoe UI',Roboto,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; overflow:hidden; color:#fff; }
+  #gameWrapper { width:100%; max-width:430px; height:100vh; max-height:900px; position:relative; background:#161a2b; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 0 60px rgba(0,0,0,0.9); }
+  .header { background:#111526; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1f2740; z-index:10; }
+  .logo-area { display:flex; align-items:center; gap:8px; }
+  .logo-icon { width:28px; height:28px; background:#f1c40f; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#111526; }
+  .logo-text { font-size:15px; font-weight:800; color:#fff; letter-spacing:0.5px; }
+  .logo-sub { font-size:10px; color:#888; display:block; }
+  .live-pill { display:flex; align-items:center; gap:8px; background:rgba(46,204,113,.1); border:1px solid rgba(46,204,113,.45); border-radius:20px; padding:8px 14px; }
+  .live-pill .ldot { width:8px; height:8px; background:#2ecc71; border-radius:50%; box-shadow:0 0 8px #2ecc71; animation:pulse 1.5s infinite; }
+  .live-pill b { font-size:11px; font-weight:800; letter-spacing:1px; color:#8dffce; }
+  .menu-icon { width:20px; height:16px; display:flex; flex-direction:column; justify-content:space-between; cursor:pointer; }
+  .menu-icon div { width:100%; height:2px; background:#888; border-radius:2px; }
+  .menu-icon div:nth-child(2) { width:70%; }
+  .sub-header { background:#111526; padding:6px 16px; display:flex; justify-content:space-between; font-size:11px; color:#64748b; border-bottom:1px solid #1f2740; z-index:10; }
+  .online-status { display:flex; align-items:center; gap:6px; }
+  .dot { width:6px; height:6px; background:#2ecc71; border-radius:50%; box-shadow:0 0 6px #2ecc71; animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .game-area { flex:1; position:relative; overflow:hidden; background:#1c2235; }
+  canvas { display:block; width:100%; height:100%; }
+  #chickenSprite { position:absolute; width:60px; height:60px; z-index:999; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6)); pointer-events:none; transition:transform 0.15s ease; }
+  #chickenSprite img { width:100%; height:100%; object-fit:contain; }
+  #chickenSprite.idle img { animation: bob 1.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+  #chickenSprite.eating { animation: eatBounce 0.5s ease; }
+  @keyframes eatBounce { 0%{transform:scale(1);} 30%{transform:scale(1.35,1.35) rotate(-8deg);} 60%{transform:scale(0.85,0.85) rotate(5deg);} 100%{transform:scale(1) rotate(0deg);} }
+  .bottom-panel { background:#111526; padding:12px 16px 20px; border-top:1px solid #1f2740; z-index:10; }
+  .bet-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; background:#1c2336; padding:8px 12px; border-radius:10px; border:1px solid #2a344a; }
+  .bet-label { color:#64748b; font-size:11px; font-weight:700; letter-spacing:0.5px; flex-shrink:0; }
+  .stepper { display:flex; align-items:center; gap:6px; flex:1; justify-content:center; }
+  .step-btn { width:34px; height:34px; border-radius:8px; background:#0f1424; border:1px solid #2a344a; color:#f1c40f; font-size:17px; font-weight:900; cursor:pointer; font-family:inherit; line-height:1; transition:.15s; }
+  .step-btn:active { transform:scale(.9); background:#1a2138; }
+  .step-btn:disabled { opacity:.4; }
+  #betInput { width:76px; height:34px; border-radius:8px; background:#0a0e1a; border:1.5px solid #f1c40f66; color:#f1c40f; font-size:15px; font-weight:800; text-align:center; font-family:inherit; outline:none; }
+  #betInput:focus { border-color:#f1c40f; }
+  #betInput:disabled { opacity:.5; }
+  #betInput::-webkit-outer-spin-button, #betInput::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  #betInput[type=number] { -moz-appearance:textfield; appearance:textfield; }
+  .quick-bets { display:flex; gap:8px; margin-bottom:12px; }
+  .quick-bet { flex:1; padding:10px 0; border-radius:8px; background:#1c2336; border:1px solid #2a344a; color:#94a3b8; font-size:13px; font-weight:700; cursor:pointer; text-align:center; transition:all 0.2s ease; }
+  .quick-bet:active { background:#243052; }
+  .quick-bet.locked { opacity:0.4; pointer-events:none; }
+  .action-buttons { display:flex; gap:12px; }
+  .btn { flex:1; padding:16px; border:none; border-radius:10px; font-size:16px; font-weight:800; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; transition:transform 0.1s ease, opacity 0.2s; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.3; }
+  .btn:active { transform:scale(0.96); }
+  .btn:disabled { opacity:0.35; pointer-events:none; }
+  .btn-cashout { background:linear-gradient(135deg,#f1c40f,#e67e22); color:#111526; box-shadow:0 4px 15px rgba(241,196,15,0.3); position:relative; }
+  .btn-cashout .label { font-size:13px; font-weight:800; letter-spacing:1px; opacity:0.95; }
+  .btn-cashout .amount { font-size:20px; font-weight:900; margin-top:2px; color:#0a1a0f; }
+  .btn-cashout .amount .rupee { color:#0d4a1c; font-size:17px; }
+  .btn-start { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; box-shadow:0 4px 15px rgba(46,204,113,0.3); font-size:18px; flex:100% !important; }
+  .btn-go { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; box-shadow:0 4px 15px rgba(46,204,113,0.3); font-size:18px; position:relative; overflow:hidden; }
+  .btn-go.cooldown { background:linear-gradient(135deg,#444,#222); color:#aaa; }
+  .btn-go.cooldown::after { content:''; position:absolute; bottom:0; left:0; height:4px; background:#f1c40f; width:var(--pct,0%); transition:width 0.05s linear; }
+  .btn-go.hard { background:linear-gradient(135deg,#e74c3c,#c0392b); box-shadow:0 4px 15px rgba(231,76,60,0.4); }
+  .btn-go.danger { background:linear-gradient(135deg,#e74c3c,#8e1a1a); color:#fff; animation:dangerPulse 0.45s ease-in-out infinite alternate; box-shadow:0 0 18px rgba(231,76,60,0.7); }
+  @keyframes dangerPulse { from{box-shadow:0 0 10px rgba(231,76,60,0.5); transform:scale(1);} to{box-shadow:0 0 28px rgba(231,76,60,1); transform:scale(1.03);} }
+  .toast { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.92); padding:16px 26px; border-radius:12px; font-size:16px; font-weight:700; z-index:3000; pointer-events:none; animation:fadeUp 1.8s ease forwards; border:1px solid rgba(255,255,255,0.15); text-align:center; max-width:300px; }
+  @keyframes fadeUp { 0%{opacity:0; transform:translate(-50%,-30%);} 15%{opacity:1; transform:translate(-50%,-50%);} 85%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-70%);} }
+</style>
+</head>
+<body>
+<div id="gameWrapper">
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-icon">4X</div>
+      <div>
+        <div class="logo-text">CHICKEN</div>
+        <div class="logo-sub">ROAD</div>
+      </div>
+    </div>
+    <div class="live-pill"><span class="ldot"></span><b>LIVE 24/7</b></div>
+    <div class="menu-icon"><div></div><div></div><div></div></div>
+  </div>
+
+  <div class="sub-header">
+    <div>Live wins</div>
+    <div class="online-status"><span class="dot"></span> Online: <span id="onlineCount">2342</span></div>
+  </div>
+
+  <div class="game-area" id="gameArea">
+    <canvas id="gameCanvas"></canvas>
+    <div id="chickenSprite" class="idle">
+      <img id="chickenImg" src="https://iili.io/nn5fpmG.gif" alt="chicken">
+    </div>
+  </div>
+
+  <div class="bottom-panel">
+    <div class="bet-row">
+      <div class="bet-label">BET<br>(MIN ৳1)</div>
+      <div class="stepper">
+        <button class="step-btn" id="betMinus">−</button>
+        <input id="betInput" type="number" min="1" step="any" value="10" inputmode="decimal">
+        <button class="step-btn" id="betPlus">+</button>
+      </div>
+      <div class="bet-label">৳ BDT</div>
+    </div>
+    <div class="quick-bets" id="quickBets">
+      <div class="quick-bet" data-bet="1">৳1</div>
+      <div class="quick-bet" data-bet="10">৳10</div>
+      <div class="quick-bet" data-bet="50">৳50</div>
+      <div class="quick-bet" data-bet="100">৳100</div>
+      <div class="quick-bet" data-bet="500">৳500</div>
+    </div>
+    <div class="action-buttons" id="actionButtons"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ FIREBASE (নতুন ভাইয়ের — luckyspin-5ff98) ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDwgBDdKU9h-oofQe0V9bd4MhGOMIpDbe4",
+  authDomain: "badolvai-44307.firebaseapp.com",
+  databaseURL: "https://badolvai-44307-default-rtdb.firebaseio.com",
+  projectId: "badolvai-44307",
+  storageBucket: "badolvai-44307.firebasestorage.app",
+  messagingSenderId: "630452808",
+  appId: "1:630452808:web:dea019637db0ca90aade7d",
+  measurementId: "G-RQCBSY5NM0"
+};
+try{firebase.initializeApp(firebaseConfig);}catch(e){}
+const db=(firebase.apps&&firebase.apps.length)?firebase.database():null;
+
+let USER_KEY=null;
+try{USER_KEY=localStorage.getItem('bd71_user');}catch(e){USER_KEY=null;}
+let balance=0,balanceLoaded=false;
+
+if(db&&USER_KEY){
+  try{db.ref('users/'+USER_KEY+'/balance').on('value',s=>{balance=parseFloat(s.val())||0;balanceLoaded=true;});}catch(e){}
+}else{
+  try{parent.postMessage({type:'bd71_get_balance'},'*');}catch(e){}
+}
+window.addEventListener('message',e=>{const d=e.data;
+  if(d&&d.type==='bd71_balance'){balance=parseFloat(d.balance)||0;balanceLoaded=true;}});
+
+function tryDeduct(amount,cb){
+  if(!db||!USER_KEY){cb(false);return;}
+  if(!balanceLoaded){cb(false);return;}
+  let done=false;
+  const finish=ok=>{if(!done){done=true;cb(ok);}};
+  try{
+    db.ref('users/'+USER_KEY+'/balance').transaction(v=>{
+      v=parseFloat(v)||0;
+      if(v<amount)return;
+      return v-amount;
+    },(err,ok)=>{
+      if(ok){recordTx('Chicken Bet',amount,'Chicken Road bet ৳'+amount.toFixed(2));finish(true);}
+      else finish(false);
+    });
+    setTimeout(()=>finish(false),8000);
+  }catch(e){finish(false);}
+}
+function creditBalance(amount){
+  if(!db||!USER_KEY)return;
+  try{db.ref('users/'+USER_KEY+'/balance').transaction(v=>(parseFloat(v)||0)+amount);}catch(e){}
+}
+function recordTx(type,amount,note){
+  if(!db||!USER_KEY)return;
+  try{db.ref('users/'+USER_KEY+'/transactions').push({
+    type:type,amount:amount,method:'Chicken Road',status:'accepted',
+    note:note||'',date:new Date().toLocaleString(),timestamp:Date.now()});}catch(e){}
+}
+
+/* ============ CONSTANTS ============ */
+const MIN_BET = 1;
+const MULTIPLIERS = [1.10, 1.15, 1.22, 1.30, 1.44, 1.57, 1.77, 1.88, 2.0, 4.0, 10.0];
+const HARD_FROM_INDEX = 4;
+
+function pickCrashStep(){
+  const survive = MULTIPLIERS.map(m => 0.8 / m);
+  const r = Math.random();
+  let prev = 1;
+  for(let k = 0; k < MULTIPLIERS.length; k++){
+    if(r < prev - survive[k]) return k + 1;
+    prev = survive[k];
+  }
+  return MULTIPLIERS.length + 1;
+}
+
+const SPACING = 150;
+const BASE_X = 60;
+const CHICKEN_SIZE = 60;
+const CAR_W = 120;
+const CAR_H = 150;
+const SAFE_SPOT_WX = 30;
+const COIN_R = 34;
+const CRASH_DELAY = 2100;
+const CASH_DELAY = 1400;
+const CHICKEN_GIF = 'https://iili.io/nn5fpmG.gif';
+const DASH_BUFFER = 4;
+
+const LANDING_LOCK_MS = 90;
+const CARS_PER_JUMP = 2;
+
+const SPAWN_BASE = 520;
+const SPAWN_DEC = 45;
+const SPAWN_MIN = 130;
+const SPAWN_JITTER = 260;
+const FIRST_CAR_DELAY = 160;
+
+const CAR_SPEED_BASE = 24.0;
+const CAR_SPEED_PER_STEP = 3.2;
+const CAR_SPEED_MAX = 52;
+const HARD_SPAWN_MIN = 80;
+const HARD_CAR_SPEED = 70;
+
+const JUMP_BASE = 1150;
+const JUMP_PER_STEP = 55;
+const JUMP_MAX = 1650;
+
+const BARRIER_W = 80;
+const BARRIER_H = 60;
+const BARRIER_OFFSET_Y = 75;
+
+let state = 'IDLE';
+let pendingTimeout = null;
+let goCooldownUntil = 0;
+let rapidDeathScheduled = false;
+let forceCrash = false;
+let crashStep = -1;
+
+const FRONT_BUFFER = 20;
+
+const CAR_SRCS = [
+  'https://iili.io/nnvL3jp.png','https://iili.io/nnvQPzQ.png','https://iili.io/nnvZjYg.png',
+  'https://iili.io/nnvL3jp.png','https://iili.io/nnvDsLl.png'
+];
+const carImages = CAR_SRCS.map(s => { const i = new Image(); i.crossOrigin='anonymous'; i.src=s; return i; });
+const barrierImg = new Image(); barrierImg.crossOrigin='anonymous'; barrierImg.src='https://iili.io/nn8FIHl.png';
+const squashImg = new Image(); squashImg.crossOrigin='anonymous'; squashImg.src='https://iili.io/nn5Sm8b.webp';
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const gameArea = document.getElementById('gameArea');
+const chickenSprite = document.getElementById('chickenSprite');
+const chickenImg = document.getElementById('chickenImg');
+const onlineCountEl = document.getElementById('onlineCount');
+const betInput = document.getElementById('betInput');
+const actionButtons = document.getElementById('actionButtons');
+
+let currentBet = 10;
+let currentStep = -1;
+let currentMultiplier = 0;
+
+let W = 0, H = 0, roadTop = 0, roadBottom = 0, roadMidY = 0;
+let cameraX = 0;
+let chickenWX = SAFE_SPOT_WX;
+
+let jumpFrom = null, jumpTo = null, jumpStartTime = 0, jumpDuration = JUMP_BASE;
+let squashT = 0;
+let cars = [];
+let nextCarSpawnAt = 0;
+let lastFrameTime = performance.now();
+let onlineCount = 2342;
+let barrierActive = false;
+
+let eatenCoins = [];
+let coinParticles = [];
+let screenShake = 0, redFlash = 0, crashRing = 0, crashRingX = 0, crashRingY = 0;
+let audioCtx = null;
+
+function fmt(n){ return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function rand(a,b){ return Math.random()*(b-a)+a; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+function toast(msg, color){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  if(color) t.style.color = color;
+  document.getElementById('gameWrapper').appendChild(t);
+  setTimeout(()=>t.remove(), 1800);
+}
+
+function coinWorldX(i){ return BASE_X + (i + 1) * SPACING - SPACING/2; }
+function dashWorldX(i){ return BASE_X + i * SPACING; }
+function laneCenterWX(i){ return BASE_X + i * SPACING + SPACING/2; }
+
+function clearPending(){ if(pendingTimeout){ clearTimeout(pendingTimeout); pendingTimeout = null; } }
+
+/* ============ AUDIO ============ */
+function getAudioCtx(){
+  if(!audioCtx){ try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playChickenSquawk(now, startFreq, endFreq, duration, volume){
+  const a = audioCtx; if(!a) return;
+  try{
+    const osc = a.createOscillator(), gain = a.createGain();
+    const vibrato = a.createOscillator(), vibratoGain = a.createGain();
+    const filter = a.createBiquadFilter();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    vibrato.type = 'sine'; vibrato.frequency.value = 28; vibratoGain.gain.value = startFreq * 0.18;
+    vibrato.connect(vibratoGain); vibratoGain.connect(osc.frequency);
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(startFreq * 1.2, now);
+    filter.frequency.exponentialRampToValueAtTime(endFreq * 1.5, now + duration);
+    filter.Q.value = 3;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+    gain.gain.setValueAtTime(volume, now + duration * 0.6);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(filter); filter.connect(gain); gain.connect(a.destination);
+    vibrato.start(now); osc.start(now);
+    vibrato.stop(now + duration + 0.05); osc.stop(now + duration + 0.05);
+  }catch(e){}
+}
+function playNoiseBurst(now, duration, volume, filterFreq){
+  const a = audioCtx; if(!a) return;
+  try{
+    const bufSize = Math.floor(a.sampleRate * duration);
+    const buffer = a.createBuffer(1, bufSize, a.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
+    const noise = a.createBufferSource(); noise.buffer = buffer;
+    const filt = a.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = filterFreq; filt.Q.value = 1.5;
+    const ng = a.createGain(); ng.gain.setValueAtTime(volume, now); ng.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    noise.connect(filt); filt.connect(ng); ng.connect(a.destination);
+    noise.start(now); noise.stop(now + duration);
+  }catch(e){}
+}
+function playCrashSound(){
+  const a = getAudioCtx(); if(!a) return;
+  const now = a.currentTime;
+  playChickenSquawk(now, 1100, 380, 0.32, 0.32);
+  playNoiseBurst(now, 0.22, 0.22, 1400);
+  playChickenSquawk(now + 0.16, 900, 500, 0.14, 0.28);
+  playChickenSquawk(now + 0.30, 820, 450, 0.13, 0.26);
+  playChickenSquawk(now + 0.48, 700, 380, 0.16, 0.20);
+  try{
+    const osc1 = a.createOscillator(), g1 = a.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(90, now);
+    osc1.frequency.exponentialRampToValueAtTime(28, now + 0.35);
+    g1.gain.setValueAtTime(0.32, now); g1.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc1.connect(g1); g1.connect(a.destination);
+    osc1.start(now); osc1.stop(now + 0.55);
+  }catch(e){}
+  playChickenSquawk(now + 0.75, 520, 180, 0.45, 0.16);
+}
+
+/* ============ DIFFICULTY ============ */
+function isHardMode(){ return currentStep >= HARD_FROM_INDEX; }
+
+function getSpawnInterval(step){
+  const s = Math.max(0, step);
+  let base;
+  if(s < HARD_FROM_INDEX){
+    base = Math.max(SPAWN_MIN, SPAWN_BASE - s * SPAWN_DEC);
+  } else {
+    const extra = s - HARD_FROM_INDEX;
+    base = Math.max(HARD_SPAWN_MIN, 260 - extra * 55);
+  }
+  const r = Math.random();
+  let iv;
+  if(r < 0.45) iv = base * 0.45;
+  else if(r < 0.85) iv = base;
+  else iv = base + SPAWN_JITTER * 0.6;
+  return Math.max(50, iv);
+}
+
+function getCarSpeed(step){
+  const s = Math.max(0, step);
+  if(s < HARD_FROM_INDEX){
+    let sp = CAR_SPEED_BASE + s * CAR_SPEED_PER_STEP;
+    sp = Math.min(CAR_SPEED_MAX, sp);
+    return sp + rand(-1.5, 1.5);
+  } else {
+    const extra = s - HARD_FROM_INDEX;
+    let sp = Math.min(HARD_CAR_SPEED, 42 + extra * 4);
+    return sp + rand(-2, 2);
+  }
+}
+
+function getJumpDuration(step){
+  const s = Math.max(0, step);
+  return Math.min(JUMP_MAX, JUMP_BASE + s * JUMP_PER_STEP);
+}
+
+/* ============ RESIZE ============ */
+function resize(){
+  const rect = gameArea.getBoundingClientRect();
+  W = rect.width; H = rect.height;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(1,0,0,1,0,0); ctx.scale(dpr, dpr);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  roadTop = 70; roadBottom = H - 100; roadMidY = (roadTop + roadBottom) / 2;
+  applyChickenCSS();
+}
+window.addEventListener('resize', resize);
+
+/* ============ CHICKEN ============ */
+function applyChickenCSS(){
+  let sx, sy;
+  if(state === 'JUMPING' && jumpFrom && jumpTo){
+    const t = clamp((performance.now() - jumpStartTime) / jumpDuration, 0, 1);
+    const wx = lerp(jumpFrom.wx, jumpTo.wx, t);
+    const arc = Math.sin(t * Math.PI) * 55;
+    sx = wx - cameraX; sy = roadMidY - arc;
+  } else {
+    sx = chickenWX - cameraX; sy = roadMidY;
+  }
+  chickenSprite.style.left = (sx - CHICKEN_SIZE/2) + 'px';
+  chickenSprite.style.top  = (sy - CHICKEN_SIZE/2) + 'px';
+}
+
+/* ============ STUCK CARS ============ */
+function markCarsStuck(){
+  for(const c of cars){
+    if(c.stuckForever) continue;
+    const cRight = c.wx + c.w;
+    const cLeft  = c.wx;
+    const chLeft = chickenWX - 22, chRight = chickenWX + 22;
+    const overlapsChickenX = (cRight > chLeft && cLeft < chRight);
+    if(overlapsChickenX) continue;
+    if(cRight < chickenWX - 15){ c.stuckForever = true; c.stuckReason = 'behind'; c.speed = 0; }
+    if(barrierActive && c.behindBarrier){ c.stuckForever = true; c.stuckReason = 'barrier'; c.speed = 0; }
+  }
+}
+
+/* ============ CAR SPAWN ============ */
+function isPositionFree(spawnX){
+  for(const c of cars){
+    const xOverlap = !(spawnX + CAR_W < c.wx || spawnX > c.wx + c.w);
+    if(!xOverlap) continue;
+    if(c.wy < roadTop + 40) return false;
+  }
+  return true;
+}
+
+function spawnJumpCar(laneIdx, yOffset, speedOverride){
+  const lane = clamp(laneIdx, 0, MULTIPLIERS.length - 1);
+  const maxOffset = Math.max(0, (SPACING - CAR_W) / 2 - DASH_BUFFER);
+  const off = rand(-maxOffset, maxOffset);
+  const wx = laneCenterWX(lane) + off - CAR_W / 2;
+  const car = {
+    wx: wx,
+    wy: roadTop - CAR_H - 20 + (yOffset || 0),
+    speed: (speedOverride != null) ? speedOverride : (getCarSpeed(currentStep) + rand(1, 5)),
+    img: carImages[Math.floor(Math.random() * carImages.length)],
+    w: CAR_W, h: CAR_H,
+    dead: false, stuckForever: false, stuckReason: null, behindBarrier: false,
+    isJumpCar: true
+  };
+  cars.push(car);
+  return car;
+}
+
+function spawnCar(){
+  const maxCars = isHardMode() ? 9 : 7;
+  if(cars.length >= maxCars) return;
+  const maxOffset = Math.max(0, (SPACING - CAR_W) / 2 - DASH_BUFFER);
+  const focusLane = Math.max(0, currentStep);
+  let laneIdx;
+  const r = Math.random();
+  if(r < 0.6) laneIdx = focusLane + 1;
+  else if(r < 0.82) laneIdx = focusLane;
+  else if(r < 0.94) laneIdx = focusLane + 2;
+  else laneIdx = Math.floor(rand(0, MULTIPLIERS.length));
+  laneIdx = clamp(laneIdx, 0, MULTIPLIERS.length - 1);
+  let attempts = 0, spawnX = null;
+  while(attempts < 6){
+    const off = rand(-maxOffset, maxOffset);
+    const candidateX = laneCenterWX(laneIdx) + off - CAR_W/2;
+    if(isPositionFree(candidateX)){ spawnX = candidateX; break; }
+    attempts++;
+  }
+  if(spawnX === null) return;
+  cars.push({
+    wx: spawnX, wy: roadTop - CAR_H - 20,
+    speed: getCarSpeed(currentStep),
+    img: carImages[Math.floor(Math.random() * carImages.length)],
+    w: CAR_W, h: CAR_H,
+    dead: false, stuckForever: false, stuckReason: null, behindBarrier: false
+  });
+}
+
+function updateCars(dt){
+  const factor = dt * 60;
+  const barrierY = roadMidY - BARRIER_OFFSET_Y - BARRIER_H;
+  for(const c of cars){
+    if(c.stuckForever) continue;
+    c.wy += c.speed * factor;
+    if(barrierActive){
+      const bLeft = chickenWX - BARRIER_W/2, bRight = chickenWX + BARRIER_W/2;
+      const cCenter = c.wx + c.w / 2;
+      if(cCenter > bLeft && cCenter < bRight){
+        if(c.wy + c.h > barrierY && c.wy < barrierY){ c.wy = barrierY - c.h; c.behindBarrier = true; }
+      }
+    }
+    if(c.wy > roadBottom + 150) c.dead = true;
+  }
+  cars = cars.filter(c => !c.dead);
+}
+
+/* ============ COLLISION ============ */
+function checkCollision(){
+  const cx = chickenWX, cy = roadMidY, halfCh = 22;
+  for(const c of cars){
+    const cCenterX = c.wx + c.w / 2;
+    if(cCenterX < cx - FRONT_BUFFER) continue;
+    const cL = c.wx + 3, cR = c.wx + c.w - 3, cT = c.wy + 3, cB = c.wy + c.h - 3;
+    const overlap = (cx + halfCh > cL && cx - halfCh < cR && cy + halfCh > cT && cy - halfCh < cB);
+    if(overlap) return true;
+  }
+  return false;
+}
+
+/* ============ PARTICLES ============ */
+function spawnCoinBurst(wx, wy){
+  for(let i=0; i<22; i++){
+    const a = rand(0, Math.PI * 2), sp = rand(1.5, 5);
+    coinParticles.push({ wx, wy, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp-1.5, life: 1, decay: rand(0.015,0.03),
+      size: rand(3,8), color: Math.random()<0.5?'#f1c40f':'#fff5b8', rot: rand(0,Math.PI*2), rotSp: rand(-0.3,0.3) });
+  }
+  for(let i=0; i<8; i++){
+    const a = rand(0, Math.PI * 2), sp = rand(2, 6);
+    coinParticles.push({ wx, wy, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp-2, life: 1, decay: rand(0.02,0.04),
+      size: rand(2,5), color: '#ffffff', rot: 0, rotSp: 0 });
+  }
+}
+function spawnExplosionParticles(wx, wy){
+  for(let i=0; i<40; i++){
+    const a = rand(0, Math.PI * 2), sp = rand(4, 12);
+    coinParticles.push({ wx, wy, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp-3, life: 1, decay: rand(0.012,0.025),
+      size: rand(4,11), color: ['#ff3c3c','#ff9800','#ffcc00','#8b4513','#e74c3c'][Math.floor(rand(0,5))],
+      rot: rand(0,Math.PI*2), rotSp: rand(-0.4,0.4) });
+  }
+}
+function updateCoinParticles(dt){
+  const factor = dt * 60;
+  for(let i = coinParticles.length - 1; i >= 0; i--){
+    const p = coinParticles[i];
+    p.wx += p.vx * factor * 0.6; p.wy += p.vy * factor * 0.6;
+    p.vy += 0.18 * factor; p.rot += p.rotSp * factor;
+    p.life -= p.decay * factor;
+    if(p.life <= 0) coinParticles.splice(i, 1);
+  }
+}
+function triggerEatAnimation(wx, wy, value){
+  chickenSprite.classList.remove('eating');
+  void chickenSprite.offsetWidth;
+  chickenSprite.classList.add('eating');
+  setTimeout(()=>chickenSprite.classList.remove('eating'), 550);
+  eatenCoins.push({ wx, wy, t: 0, value });
+  spawnCoinBurst(wx, wy);
+}
+function updateEatenCoins(dt){
+  for(let i = eatenCoins.length - 1; i >= 0; i--){
+    const c = eatenCoins[i];
+    c.t += dt * 2.2;
+    if(c.t >= 1) eatenCoins.splice(i, 1);
+  }
+}
+
+/* ============ DRAW ============ */
+function drawPremiumCoin(sx, y, value, isActive, isPassed, pulseScale){
+  const r = COIN_R * pulseScale;
+  const t = performance.now() / 1000;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.arc(sx, y, r + 5, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,15,5,0.55)'; ctx.lineWidth = 1.6;
+  for(let k=-2; k<=2; k++){ ctx.beginPath(); ctx.moveTo(sx-r+3, y+k*9); ctx.lineTo(sx+r-3, y+k*9); ctx.stroke(); }
+  for(let k=-2; k<=2; k++){ ctx.beginPath(); ctx.moveTo(sx+k*9, y-r+3); ctx.lineTo(sx+k*9, y+r-3); ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(sx, y, r + 4, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 3; ctx.stroke();
+  if(isActive){ ctx.shadowColor = '#f1c40f'; ctx.shadowBlur = 40 + Math.sin(t * 6) * 10; }
+  else if(isPassed){ ctx.shadowColor = '#b8860b'; ctx.shadowBlur = 15; }
+  const outerGrad = ctx.createRadialGradient(sx-r*0.3, y-r*0.3, r*0.1, sx, y, r);
+  outerGrad.addColorStop(0,'#fff8c4'); outerGrad.addColorStop(0.35,'#f7d151');
+  outerGrad.addColorStop(0.6,'#e0b226'); outerGrad.addColorStop(0.85,'#a87a0e'); outerGrad.addColorStop(1,'#6b4a04');
+  ctx.beginPath(); ctx.arc(sx, y, r, 0, Math.PI*2); ctx.fillStyle = outerGrad; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#5c3f03'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(sx, y, r - 5, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(120,80,10,0.7)'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.fillStyle = 'rgba(92,63,3,0.7)';
+  for(let k=0; k<20; k++){
+    const a = (k/20) * Math.PI*2 + t * 0.5;
+    ctx.beginPath(); ctx.arc(sx + Math.cos(a)*(r-4), y + Math.sin(a)*(r-4), 1.4, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.arc(sx, y, r - 2, 0, Math.PI*2); ctx.clip();
+  const shineGrad = ctx.createRadialGradient(sx-r*0.4, y-r*0.4, 2, sx-r*0.3, y-r*0.3, r*0.9);
+  shineGrad.addColorStop(0,'rgba(255,255,255,0.85)'); shineGrad.addColorStop(0.3,'rgba(255,255,255,0.25)'); shineGrad.addColorStop(0.6,'rgba(255,255,255,0)');
+  ctx.fillStyle = shineGrad;
+  ctx.beginPath(); ctx.arc(sx-r*0.3, y-r*0.3, r*0.9, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  if(isActive){
+    const sparkAngle = t * 2;
+    for(let k=0; k<3; k++){
+      const a = sparkAngle + (k/3)*Math.PI*2, sr = r + 2;
+      const px = sx + Math.cos(a)*sr, py = y + Math.sin(a)*sr;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.7 + Math.sin(t*8+k)*0.3) + ')';
+      ctx.beginPath();
+      for(let j=0; j<4; j++){
+        const ja = (j/4)*Math.PI*2, rr = j%2===0?4:1.5;
+        if(j===0) ctx.moveTo(Math.cos(ja)*rr, Math.sin(ja)*rr); else ctx.lineTo(Math.cos(ja)*rr, Math.sin(ja)*rr);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.font = 'bold 14px Segoe UI';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(value.toFixed(2)+'x', sx, y+1);
+  ctx.fillStyle = isActive?'#3b2a00':'#5a4000';
+  ctx.fillText(value.toFixed(2)+'x', sx, y);
+}
+function drawCoins(){
+  const y = roadMidY;
+  for(let i = 0; i < MULTIPLIERS.length; i++){
+    const sx = coinWorldX(i) - cameraX;
+    if(sx < -90 || sx > W + 90) continue;
+    const isActive = (i === currentStep && (state === 'PLAYING' || state === 'JUMPING'));
+    const isPassed = (i < currentStep);
+    let isBeingEaten = false;
+    for(const ec of eatenCoins){ if(Math.abs(ec.wx - coinWorldX(i)) < 5){ isBeingEaten = true; break; } }
+    if(isBeingEaten) continue;
+    let pulseScale = 1.0;
+    if(isActive) pulseScale = 1 + Math.sin(performance.now()/200)*0.04;
+    drawPremiumCoin(sx, y, MULTIPLIERS[i], isActive, isPassed, pulseScale);
+  }
+}
+function drawEatenCoins(){
+  const y = roadMidY;
+  for(const c of eatenCoins){
+    const t = c.t;
+    const wx = lerp(c.wx, chickenWX, t), wy = lerp(c.wy, y, t);
+    const sx = wx - cameraX;
+    const scale = Math.max(0.05, 1 - t), alpha = Math.max(0, 1 - t*t);
+    if(alpha <= 0) continue;
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.translate(sx, wy - Math.sin(t*Math.PI)*30); ctx.scale(scale, scale);
+    const r = 28;
+    const grad = ctx.createRadialGradient(-8,-8,2,0,0,r);
+    grad.addColorStop(0,'#fff8c4'); grad.addColorStop(0.4,'#f7d151'); grad.addColorStop(0.8,'#e0b226'); grad.addColorStop(1,'#a87a0e');
+    ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle='#5c3f03'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,r-5,0,Math.PI*2); ctx.strokeStyle='rgba(120,80,10,0.7)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawCoinParticles(){
+  for(const p of coinParticles){
+    const sx = p.wx - cameraX, sy = p.wy;
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+    ctx.translate(sx, sy);
+    if(p.rot !== 0) ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    const s = p.size;
+    ctx.moveTo(0,-s); ctx.lineTo(s*0.5,0); ctx.lineTo(0,s); ctx.lineTo(-s*0.5,0);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawRoad(){
+  ctx.fillStyle = '#0f1320'; ctx.fillRect(0, 0, W, roadTop);
+  ctx.fillStyle = '#1a1f2e'; ctx.fillRect(0, roadBottom, W, H - roadBottom);
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+  for(let x=0; x<W; x+=40){ ctx.beginPath(); ctx.moveTo(x, roadBottom); ctx.lineTo(x, H); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(0, roadBottom + 25); ctx.lineTo(W, roadBottom + 25); ctx.stroke();
+  const roadGrad = ctx.createLinearGradient(0, roadTop, 0, roadBottom);
+  roadGrad.addColorStop(0,'#3a4152'); roadGrad.addColorStop(0.5,'#454c5e'); roadGrad.addColorStop(1,'#3a4152');
+  ctx.fillStyle = roadGrad;
+  ctx.fillRect(0, roadTop, W, roadBottom - roadTop);
+  ctx.fillStyle = 'rgba(0,0,0,0.10)';
+  for(let i=0; i<W; i+=3){ for(let j=roadTop; j<roadBottom; j+=7){ if((i*7 + j*13) % 11 < 5) ctx.fillRect(i, j, 2, 2); } }
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  for(let i=0; i<W; i+=5){ for(let j=roadTop; j<roadBottom; j+=11){ if((i*3 + j*7) % 13 < 3) ctx.fillRect(i, j, 1, 1); } }
+  const lightGrad = ctx.createLinearGradient(0, roadTop, 0, roadMidY);
+  lightGrad.addColorStop(0,'rgba(255,255,255,0.03)'); lightGrad.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = lightGrad; ctx.fillRect(0, roadTop, W, roadMidY - roadTop);
+  ctx.strokeStyle = 'rgba(240,240,240,0.65)'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, roadTop + 2); ctx.lineTo(W, roadTop + 2);
+  ctx.moveTo(0, roadBottom - 2); ctx.lineTo(W, roadBottom - 2);
+  ctx.stroke();
+}
+function drawDashes(){
+  ctx.strokeStyle = 'rgba(255,240,180,0.55)'; ctx.lineWidth = 3;
+  ctx.setLineDash([18, 18]);
+  const firstIdx = Math.floor((cameraX - BASE_X - 40) / SPACING);
+  const lastIdx = Math.ceil((cameraX + W - BASE_X + 40) / SPACING);
+  for(let i = firstIdx; i <= lastIdx; i++){
+    const sx = dashWorldX(i) - cameraX;
+    ctx.beginPath(); ctx.moveTo(sx, roadTop + 4); ctx.lineTo(sx, roadBottom - 4); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+function drawSafeSpot(){
+  const sx = SAFE_SPOT_WX - cameraX;
+  const spotW = 75, spotH = roadBottom - roadTop - 20, sy = roadTop + 10;
+  if(sx + spotW/2 < -20 || sx - spotW/2 > W + 20) return;
+  ctx.strokeStyle = 'rgba(241,196,15,0.75)'; ctx.lineWidth = 2.5;
+  ctx.setLineDash([10, 8]);
+  ctx.strokeRect(sx - spotW/2, sy, spotW, spotH);
+  ctx.setLineDash([]);
+  const labelW = 42, labelH = 16;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.beginPath();
+  ctx.roundRect(sx - labelW/2, sy + 4, labelW, labelH, 4);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(241,196,15,1)';
+  ctx.font = 'bold 11px Segoe UI';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('SAFE', sx, sy + 12);
+}
+function drawCars(){
+  for(const c of cars){
+    const sx = c.wx - cameraX;
+    if(sx < -150 || sx > W + 150) continue;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath(); ctx.ellipse(sx + c.w/2, c.wy + c.h - 3, c.w/2 * 0.95, 9, 0, 0, Math.PI*2); ctx.fill();
+    if(c.stuckForever) ctx.globalAlpha = 0.6;
+    if(c.img.complete && c.img.naturalWidth > 0){ ctx.drawImage(c.img, sx, c.wy, c.w, c.h); }
+    else { ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.roundRect(sx, c.wy, c.w, c.h, 12); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if(c.stuckForever){
+      const lx = sx + c.w/2, ly = c.wy - 14;
+      ctx.save();
+      ctx.fillStyle = 'rgba(241,196,15,0.95)'; ctx.strokeStyle = 'rgba(140,90,0,0.95)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#5c3f03'; ctx.fillRect(lx - 4, ly - 1, 8, 7);
+      ctx.strokeStyle = '#5c3f03'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(lx, ly - 2, 3.2, Math.PI, 0); ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+function drawBarrier(){
+  if(!barrierActive) return;
+  const sx = chickenWX - cameraX;
+  const bW = BARRIER_W, bH = BARRIER_H;
+  const bx = sx - bW/2, by = roadMidY - BARRIER_OFFSET_Y - bH;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(sx, by + bH + 5, bW/2 * 0.9, 6, 0, 0, Math.PI*2); ctx.fill();
+  if(barrierImg.complete && barrierImg.naturalWidth > 0){ ctx.drawImage(barrierImg, bx, by, bW, bH); }
+  else { ctx.fillStyle = '#f1c40f'; ctx.fillRect(bx, by, bW, bH); }
+}
+function drawSquash(){
+  if(squashT <= 0) return;
+  const sx = chickenWX - cameraX, sy = roadMidY;
+  const scaleX = 1 + squashT * 0.7;
+  const scaleY = Math.max(0.1, 1 - squashT * 1.0);
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(scaleX, scaleY);
+  if(squashImg.complete && squashImg.naturalWidth > 0){ ctx.drawImage(squashImg, -CHICKEN_SIZE/2, -CHICKEN_SIZE/2, CHICKEN_SIZE, CHICKEN_SIZE); }
+  else { ctx.fillStyle = '#e0c896'; ctx.beginPath(); ctx.ellipse(0, 0, CHICKEN_SIZE/2, 12, 0, 0, Math.PI*2); ctx.fill(); }
+  ctx.restore();
+}
+function drawCrashRing(){
+  if(crashRing <= 0 || crashRing >= 1) return;
+  const sx = crashRingX - cameraX, sy = crashRingY;
+  const r = 30 + crashRing * 130, alpha = 1 - crashRing;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 60, 60, ' + alpha + ')';
+  ctx.lineWidth = 6 * (1 - crashRing) + 2;
+  ctx.shadowColor = '#ff3c3c'; ctx.shadowBlur = 30;
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 200, 0, ' + (alpha * 0.6) + ')';
+  ctx.lineWidth = 4 * (1 - crashRing) + 1;
+  ctx.beginPath(); ctx.arc(sx, sy, r * 0.7, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
+
+/* ============ LOOP ============ */
+function loop(now){
+  const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = now;
+  if(state === 'IDLE' || state === 'CRASHED' || state === 'CASHED'){ cameraX = lerp(cameraX, 0, 0.15); }
+  else { const targetCam = Math.max(0, chickenWX - W * 0.30); cameraX = lerp(cameraX, targetCam, 0.08); }
+  if(state === 'JUMPING'){
+    const t = (now - jumpStartTime) / jumpDuration;
+    if(t >= 1){
+      chickenWX = jumpTo.wx;
+      if(forceCrash || checkCollision()){
+        doCrash();
+      } else {
+        state = 'PLAYING';
+        barrierActive = true;
+        goCooldownUntil = now + LANDING_LOCK_MS;
+        triggerEatAnimation(chickenWX, roadMidY, currentMultiplier);
+        markCarsStuck();
+        renderButtons();
+      }
+    } else {
+      if(checkCollision()){
+        chickenWX = lerp(jumpFrom.wx, jumpTo.wx, Math.min(1, t));
+        doCrash();
+      }
+    }
+  }
+  if(state === 'PLAYING' && goCooldownUntil > 0 && now >= goCooldownUntil){
+    goCooldownUntil = 0; renderButtons();
+  }
+  if(state === 'PLAYING' && goCooldownUntil > now){
+    const btn = actionButtons.querySelector('.btn-go');
+    if(btn && btn.classList.contains('cooldown')){
+      const total = LANDING_LOCK_MS;
+      const elapsed = total - (goCooldownUntil - now);
+      const pct = clamp((elapsed / total) * 100, 0, 100);
+      btn.style.setProperty('--pct', pct + '%');
+    }
+  }
+  if(state === 'PLAYING' || state === 'JUMPING'){
+    updateCars(dt);
+    if(state === 'PLAYING'){
+      markCarsStuck();
+      if(checkCollision()){ doCrash(); }
+    }
+    if(now >= nextCarSpawnAt){
+      spawnCar();
+      nextCarSpawnAt = now + getSpawnInterval(currentStep);
+    }
+  }
+  if(state === 'CRASHED' && squashT < 1){ squashT += dt * 2.5; if(squashT > 1) squashT = 1; }
+  if(screenShake > 0) screenShake = Math.max(0, screenShake - dt * 2.2);
+  if(redFlash > 0) redFlash = Math.max(0, redFlash - dt * 1.4);
+  if(crashRing > 0 && crashRing < 1){ crashRing += dt * 2.2; if(crashRing > 1) crashRing = 1; }
+  updateCoinParticles(dt);
+  updateEatenCoins(dt);
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if(screenShake > 0){ const mag = screenShake * 10; ctx.translate(rand(-mag, mag), rand(-mag, mag)); }
+  drawRoad(); drawSafeSpot(); drawDashes(); drawCoins(); drawCars();
+  drawEatenCoins(); drawCoinParticles(); drawBarrier(); drawCrashRing(); drawSquash();
+  if(state !== 'CRASHED'){ applyChickenCSS(); }
+  ctx.restore();
+  if(redFlash > 0){ ctx.fillStyle = 'rgba(255, 40, 40, ' + (redFlash * 0.45) + ')'; ctx.fillRect(0, 0, W, H); }
+  if(Math.random() < 0.005){ onlineCount += Math.floor(rand(-2, 3)); onlineCountEl.textContent = onlineCount; }
+  requestAnimationFrame(loop);
+}
+
+/* ============ STATE ============ */
+function doStart(){
+  if(state !== 'IDLE') return;
+  const bet = getBet();
+  if(bet < MIN_BET){ toast('সর্বনিম্ন বেট ৳১!', '#e74c3c'); return; }
+  if(!db || !USER_KEY){ toast('অ্যাপে লগইন করে আসুন!', '#e74c3c'); return; }
+  if(!balanceLoaded){ toast('ব্যালেন্স লোড হচ্ছে...', '#f1c40f'); return; }
+  if(bet > balance){ toast('ব্যালেন্স অপর্যাপ্ত!', '#e74c3c'); return; }
+  clearPending();
+  lockBets(true);
+  tryDeduct(bet, ok => {
+    if(!ok){
+      lockBets(false);
+      toast('ব্যালেন্স অপর্যাপ্ত!', '#e74c3c');
+      return;
+    }
+    currentBet = bet;
+    crashStep = pickCrashStep();
+    cars = []; cameraX = 0; currentStep = -1; currentMultiplier = 0;
+    barrierActive = false; squashT = 0; chickenWX = SAFE_SPOT_WX;
+    jumpFrom = null; jumpTo = null; goCooldownUntil = 0;
+    rapidDeathScheduled = false;
+    forceCrash = false;
+    eatenCoins = []; coinParticles = []; screenShake = 0; redFlash = 0; crashRing = 0;
+    nextCarSpawnAt = performance.now() + FIRST_CAR_DELAY;
+    chickenImg.src = CHICKEN_GIF;
+    chickenSprite.style.opacity = '1';
+    chickenSprite.classList.remove('eating');
+    chickenSprite.classList.add('idle');
+    state = 'PLAYING';
+    renderButtons();
+    applyChickenCSS();
+    toast('Bet: ৳' + fmt(bet), '#f1c40f');
+  });
+}
+
+function triggerDoubleTapDeath(){
+  if(state !== 'JUMPING') return;
+  if(rapidDeathScheduled) return;
+  rapidDeathScheduled = true;
+  const t = clamp((performance.now() - jumpStartTime) / jumpDuration, 0, 1);
+  const midX = lerp(jumpFrom.wx, jumpTo.wx, t);
+  cars.push({
+    wx: midX - CAR_W / 2 + 30,
+    wy: roadMidY - CAR_H / 2 - 15,
+    speed: 0,
+    img: carImages[Math.floor(Math.random() * carImages.length)],
+    w: CAR_W, h: CAR_H,
+    dead: false, stuckForever: true, stuckReason: 'ram', behindBarrier: false,
+    isRam: true
+  });
+  chickenWX = midX;
+  playChickenSquawk(getAudioCtx() ? getAudioCtx().currentTime : 0, 1200, 400, 0.25, 0.3);
+  toast('ডাবল ট্যাপ! গাড়ি এসে ধাক্কা মারলো!', '#e74c3c');
+  pendingTimeout = setTimeout(() => {
+    if(state === 'JUMPING'){ doCrash(); }
+  }, 280);
+}
+
+function doJump(){
+  if(state === 'JUMPING'){
+    triggerDoubleTapDeath();
+    return;
+  }
+  if(state !== 'PLAYING') return;
+  if(performance.now() < goCooldownUntil) return;
+  const nextStep = currentStep + 1;
+  if(nextStep >= MULTIPLIERS.length){ doCashout(); return; }
+
+  forceCrash = (nextStep === crashStep);
+
+  state = 'JUMPING';
+  barrierActive = false;
+  jumpDuration = getJumpDuration(currentStep);
+  renderButtons();
+  jumpFrom = { wx: chickenWX };
+  jumpTo = { wx: coinWorldX(nextStep) };
+  jumpStartTime = performance.now();
+  currentStep = nextStep;
+  currentMultiplier = MULTIPLIERS[nextStep];
+  spawnJumpCar(nextStep, 0, null);
+  if(CARS_PER_JUMP >= 2){
+    spawnJumpCar(nextStep + 1, -SPACING * 0.8, null);
+  }
+  if(forceCrash){
+    spawnJumpCar(nextStep, -SPACING * 1.6, 90);
+    spawnJumpCar(nextStep, -SPACING * 2.2, 90);
+  }
+  chickenSprite.classList.remove('idle');
+  chickenSprite.classList.add('jumping');
+  setTimeout(() => chickenSprite.classList.remove('jumping'), jumpDuration + 50);
+}
+
+function doCrash(){
+  clearPending();
+  state = 'CRASHED';
+  squashT = 0.01; barrierActive = false; goCooldownUntil = 0;
+  chickenSprite.style.opacity = '0';
+  screenShake = 1.0; redFlash = 1.0; crashRing = 0.01;
+  crashRingX = chickenWX; crashRingY = roadMidY;
+  spawnExplosionParticles(chickenWX, roadMidY);
+  playCrashSound();
+  recordTx('Chicken Loss', currentBet, 'Chicken Road crash @ step ' + currentStep);
+  toast('ধাক্কা! বেট হারালো -৳' + fmt(currentBet), '#e74c3c');
+  renderButtons();
+  pendingTimeout = setTimeout(() => resetToIdle(), CRASH_DELAY);
+}
+
+function doCashout(){
+  if(state !== 'PLAYING' || currentStep < 0) return;
+  clearPending();
+  const winAmount = +(currentBet * currentMultiplier).toFixed(2);
+  creditBalance(winAmount);
+  recordTx('Chicken Win', winAmount, 'Chicken Road cashout @ ' + currentMultiplier.toFixed(2) + 'x');
+  state = 'CASHED';
+  barrierActive = false;
+  toast('CASH OUT! +৳' + fmt(winAmount), '#2ecc71');
+  renderButtons();
+  pendingTimeout = setTimeout(() => resetToIdle(), CASH_DELAY);
+}
+
+function resetToIdle(){
+  clearPending();
+  state = 'IDLE';
+  cars = []; cameraX = 0; currentStep = -1; currentMultiplier = 0;
+  barrierActive = false; squashT = 0; goCooldownUntil = 0;
+  rapidDeathScheduled = false;
+  forceCrash = false; crashStep = -1;
+  chickenWX = SAFE_SPOT_WX; jumpFrom = null; jumpTo = null;
+  nextCarSpawnAt = 0; eatenCoins = []; coinParticles = [];
+  screenShake = 0; redFlash = 0; crashRing = 0;
+  chickenImg.src = CHICKEN_GIF;
+  chickenSprite.style.opacity = '1';
+  chickenSprite.classList.remove('jumping');
+  chickenSprite.classList.remove('eating');
+  chickenSprite.classList.add('idle');
+  lockBets(false);
+  renderButtons();
+  applyChickenCSS();
+}
+
+function renderButtons(){
+  actionButtons.innerHTML = '';
+  if(state === 'IDLE'){
+    // Show the START button after the initial UI has been visible briefly.
+    if(!window.startButtonReady){
+      const b = document.createElement('button');
+      b.className = 'btn btn-start'; b.textContent = 'LOADING...';
+      b.disabled = true; actionButtons.appendChild(b);
+      return;
+    }
+    const b = document.createElement('button');
+    b.className = 'btn btn-start'; b.textContent = 'START';
+    b.onclick = doStart; actionButtons.appendChild(b);
+  }
+  else if(state === 'PLAYING'){
+    const now = performance.now();
+    const inCooldown = now < goCooldownUntil;
+    const hard = isHardMode();
+    const amt = +(currentBet * currentMultiplier).toFixed(2);
+    const cashBtn = document.createElement('button');
+    cashBtn.className = 'btn btn-cashout';
+    cashBtn.innerHTML = '<span class="label">CASH OUT</span><span class="amount"><span class="rupee">৳</span>' + fmt(amt) + '</span>';
+    cashBtn.onclick = doCashout;
+    const goBtn = document.createElement('button');
+    goBtn.className = 'btn btn-go' + (inCooldown ? ' cooldown' : '') + (hard ? ' hard' : '');
+    const isLast = (currentStep >= MULTIPLIERS.length - 1);
+    goBtn.textContent = isLast ? 'END' : (inCooldown ? 'WAIT...' : (hard ? 'GO!' : 'GO'));
+    goBtn.disabled = isLast || inCooldown;
+    goBtn.onclick = doJump;
+    if(inCooldown){
+      const total = LANDING_LOCK_MS;
+      const elapsed = total - (goCooldownUntil - now);
+      const pct = clamp((elapsed / total) * 100, 0, 100);
+      goBtn.style.setProperty('--pct', pct + '%');
+    }
+    actionButtons.appendChild(cashBtn);
+    actionButtons.appendChild(goBtn);
+  }
+  else if(state === 'JUMPING'){
+    const amt = +(currentBet * currentMultiplier).toFixed(2);
+    const cashBtn = document.createElement('button');
+    cashBtn.className = 'btn btn-cashout';
+    cashBtn.disabled = true;
+    cashBtn.innerHTML = '<span class="label">CASH OUT</span><span class="amount"><span class="rupee">৳</span>' + fmt(amt) + '</span>';
+    actionButtons.appendChild(cashBtn);
+    const goBtn = document.createElement('button');
+    goBtn.className = 'btn btn-go danger';
+    goBtn.textContent = 'WAIT';
+    goBtn.onclick = doJump;
+    actionButtons.appendChild(goBtn);
+  }
+  else {
+    const b = document.createElement('button');
+    b.className = 'btn btn-start'; b.textContent = 'WAIT...'; b.disabled = true;
+    actionButtons.appendChild(b);
+  }
+}
+
+function lockBets(locked){
+  document.querySelectorAll('.quick-bet').forEach(c => c.classList.toggle('locked', locked));
+  betInput.disabled = locked;
+  document.getElementById('betMinus').disabled = locked;
+  document.getElementById('betPlus').disabled = locked;
+}
+
+/* ============ BET INPUT ============ */
+function getBet(){
+  const v = parseFloat(betInput.value);
+  if(isNaN(v)) return 0;
+  return Math.floor(v * 100) / 100;
+}
+function setBet(v){
+  if(isNaN(v) || v < MIN_BET) v = MIN_BET;
+  v = Math.floor(v * 100) / 100;
+  betInput.value = v;
+  document.querySelectorAll('.quick-bet').forEach(c => c.classList.toggle('active', parseFloat(c.dataset.bet) === v));
+}
+document.getElementById('betMinus').addEventListener('click', ()=>{ if(state==='IDLE') setBet(getBet()-10); });
+document.getElementById('betPlus').addEventListener('click', ()=>{ if(state==='IDLE') setBet(getBet()+10); });
+betInput.addEventListener('change', ()=>{ if(state==='IDLE') setBet(getBet()); });
+document.querySelectorAll('.quick-bet').forEach(chip => {
+  chip.addEventListener('click', () => {
+    if(state !== 'IDLE') return;
+    setBet(parseFloat(chip.dataset.bet));
+  });
+});
+
+document.body.addEventListener('touchstart', ()=>{ getAudioCtx(); }, { once: true });
+document.body.addEventListener('click', ()=>{ getAudioCtx(); }, { once: true });
+
+resize();
+window.startButtonReady = false;
+setTimeout(() => {
+  window.startButtonReady = true;
+  chickenWX = SAFE_SPOT_WX;
+  applyChickenCSS();
+  renderButtons();
+  setBet(10);
+}, 1500);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+
+#https://iili.io/nV4UODG.jpg

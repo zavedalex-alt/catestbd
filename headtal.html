@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Coin Flip</title><style>
+*{box-sizing:border-box;margin:0;font-family:'Segoe UI',Arial,sans-serif}body{background:#0e0e12;color:#fff;max-width:430px;margin:auto;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}h1{font-size:20px}
+.bal{background:#1b1b22;border:1px solid #34343b;border-radius:99px;padding:6px 14px;font-weight:800;color:#ffd24d}
+.card{background:#17171d;border-radius:14px;padding:14px;margin-bottom:12px;text-align:center}
+input[type=number],select{width:100%;padding:12px;border-radius:10px;border:1px solid #34343b;background:#0e0e12;color:#fff;font-size:16px}input[type=range]{width:100%}
+.row{display:flex;gap:8px;margin-top:8px}button{flex:1;padding:12px;border:0;border-radius:10px;background:#2a2a33;color:#fff;font-weight:700;font-size:15px}
+button.go{background:linear-gradient(90deg,#d9364d,#f0a500)}#msg{text-align:center;font-weight:800;min-height:26px;margin:6px 0}.win{color:#4ade80}.lose{color:#f87171}
+small{color:#8d8d96}.big{font-size:44px;font-weight:900;margin:10px 0}#st{perspective:900px}.coin{width:150px;height:150px;margin:14px auto;position:relative;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.2,.75,.25,1)}.coin div{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;border:7px solid #b8860b;box-shadow:inset 0 0 22px rgba(0,0,0,.5),inset 0 4px 6px rgba(255,255,255,.5),0 0 34px rgba(255,190,50,.35)}.f{background:conic-gradient(from 30deg,#fff3b0,#f5c542,#b8860b,#f5c542,#fff3b0);color:#7a5200}.b{background:conic-gradient(from 30deg,#f1f5fa,#a9b4c2,#6b7685,#a9b4c2,#f1f5fa);color:#3b4655;transform:rotateY(180deg);border-color:#6b7685}#sh{width:110px;height:14px;margin:-4px auto 6px;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
+body{background:radial-gradient(circle at 50% -10%,#3a1224 0,#15101a 45%,#09080c 100%) fixed}
+h1{background:linear-gradient(90deg,#ffe9a3,#f0a500);-webkit-background-clip:text;color:transparent;letter-spacing:1px}
+.card{background:linear-gradient(160deg,rgba(48,36,58,.92),rgba(20,16,26,.96));border:1px solid rgba(255,200,100,.18);box-shadow:0 10px 30px #000a,inset 0 1px 0 rgba(255,255,255,.07)}
+.bal{background:linear-gradient(145deg,#3b2a0a,#1a1306);border-color:#c9972b;box-shadow:0 0 14px rgba(240,165,0,.25)}
+button{background:linear-gradient(180deg,#34303d,#232029);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 8px #0007;transition:transform .1s}button:active{transform:scale(.96)}
+button.go{background:linear-gradient(180deg,#ff5a6e,#c41d3a 55%,#f0a500);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(217,54,77,.45);text-shadow:0 1px 2px #0008;letter-spacing:1px}
+#msg{text-shadow:0 0 14px currentColor;font-size:17px}.big{text-shadow:0 0 24px rgba(255,200,100,.5)}</style></head><body><div class="top"><h1>Coin Flip</h1><div class="bal">৳ <span id="bal">0.00</span></div></div>
+<div class="card"><div id="st"><div class="coin" id="coin"><div class="f">H</div><div class="b">T</div></div></div><div id="sh"></div><small>x1.94 payout</small><div class="row"><button class="go" onclick="flip(0)">HEADS</button><button class="go" onclick="flip(1)">TAILS</button></div></div>
+<div class="card"><small>Bet (৳)</small><input id="amt" type="number" value="10" min="10"><div class="row"><button onclick="amt.value=Math.max(10,amt.value/2)">½</button><button onclick="amt.value=Math.min(Math.floor(bal),amt.value*2)">2×</button><button onclick="amt.value=Math.floor(bal)">Max</button></div></div>
+<div id="msg"></div><div style="text-align:center"><small>RTP 97% · fixed odds · crypto RNG · 18+</small></div>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDhbQlpzwb6CVKz4sETxa_4Kcdfk18xHo0",
+  authDomain: "m80bet.firebaseapp.com",
+  databaseURL: "https://m80bet-default-rtdb.firebaseio.com",
+  projectId: "m80bet",
+  storageBucket: "m80bet.firebasestorage.app",
+  messagingSenderId: "236087695197",
+  appId: "1:236087695197:web:9a1840d76c32e6097a3ab4",
+  measurementId: "G-7WLTBZSFKX"
+};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const db=firebase.database(),G='Coin Flip',$=s=>document.querySelector(s);
+let K=null;try{K=localStorage.getItem('brm80_user')||localStorage.getItem('bd71_user')}catch(e){}
+let bal=0,L=0;const R=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+const msg=(t,c)=>{$('#msg').textContent=t;$('#msg').className=c||''},done=()=>L=0;
+if(K)db.ref('users/'+K+'/balance').on('value',s=>{bal=+s.val()||0;$('#bal').textContent=bal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})});else msg('অ্যাপে লগইন করে আসুন','lose');
+function pay(d,note,cb){db.ref('users/'+K+'/balance').transaction(v=>{v=+v||0;if(d<0&&v<-d)return;return +(v+d).toFixed(2)},(e,ok)=>{if(ok)db.ref('users/'+K+'/transactions').push({type:d<0?'Game Bet':'Game Win',amount:Math.abs(d),method:G,status:'accepted',note:note,date:new Date().toLocaleString(),timestamp:Date.now()});cb&&cb(ok)})}
+function stake(cb){if(L)return;const a=+$('#amt').value;if(!K)return msg('অ্যাপে লগইন করে আসুন','lose');if(!(a>=10))return msg('Minimum bet ৳10','lose');if(a>bal)return msg('Insufficient balance','lose');L=1;msg('');pay(-a,G+' bet',ok=>ok?cb(a):(L=0,msg('Insufficient balance','lose')))}
+function res(a,m,lost){if(m>0){pay(+(a*m).toFixed(2),G+' win x'+m.toFixed(2));msg('You won ৳'+(a*m).toFixed(2)+'  (x'+m.toFixed(2)+')','win')}else msg(lost||'Lost','lose');done()}
+let rot=0;function flip(s){stake(a=>{const r=R()<.5?0:1;rot=Math.ceil(rot/360)*360+1800+(r?180:0);$('#coin').style.transform='rotateY('+rot+'deg)';setTimeout(()=>res(a,r==s?1.94:0,'It was '+(r?'TAILS':'HEADS')+' — lost'),1900)})}
+</script></body></html>

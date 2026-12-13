@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Aviator — Premium Crash | BD WIN 71 CLUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a0e1f;font-family:'Rubik',sans-serif;color:#fff;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
+.app{width:100%;max-width:432px;background:radial-gradient(ellipse 80% 30% at 50% -5%,rgba(247,148,30,.08),transparent 60%),#10152a;min-height:100vh;padding:8px 8px 40px;position:relative}
+.topbar{display:flex;gap:8px}
+.btn-tc{flex:1;height:44px;background:rgba(255,255,255,.04);border:1.5px solid #f7941e;color:#f7941e;font-weight:700;font-size:14px;border-radius:10px;cursor:pointer;font-family:inherit}
+.btn-live{flex:1.6;height:44px;background:linear-gradient(135deg,#f89b1c,#ee4037);border:none;color:#fff;font-weight:800;font-size:14px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(238,64,55,.35)}
+.btn-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blk 1.2s infinite}
+@keyframes blk{50%{opacity:.3}}
+.game-wrap{position:relative;height:290px;margin-top:8px;border-radius:14px;overflow:hidden;background:#1a2040;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+#cv{width:100%;height:100%;display:block}
+.bal-pill{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(20,16,4,.92),rgba(40,30,6,.92));border:1.5px solid rgba(255,198,26,.75);padding:6px 18px;border-radius:20px;font-weight:800;font-size:13px;cursor:pointer;z-index:3;color:#ffd34d;box-shadow:0 0 18px rgba(255,198,26,.25);display:flex;align-items:center;gap:6px}
+.bal-pill small{font-size:9px;color:#c9a7ff;font-weight:700;letter-spacing:.1em}
+.bal-pill.low{animation:lowPulse 1s infinite;border-color:#ee4037;color:#ff8a8a}
+@keyframes lowPulse{50%{box-shadow:0 0 22px rgba(238,64,55,.5)}}
+.snd-btn{position:absolute;top:8px;right:8px;background:rgba(8,12,26,.9);border:1px solid rgba(255,255,255,.14);color:#dfe3f7;font-size:9px;font-weight:800;letter-spacing:.08em;cursor:pointer;z-index:3;padding:0 11px;height:30px;border-radius:9px;font-family:inherit}
+.snd-btn.off{color:#6b7280;text-decoration:line-through}
+.mult{position:absolute;right:16px;bottom:34px;font-size:56px;font-weight:900;display:none;color:#fff;text-shadow:0 0 30px rgba(126,240,168,.55),0 2px 8px rgba(0,0,0,.6);z-index:2}
+.mult.crash{color:#ff5a4a;text-shadow:0 0 30px rgba(238,64,55,.7)}
+.flew{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:27px;font-weight:900;color:#ee4037;display:none;text-shadow:0 0 24px rgba(238,64,55,.7);z-index:4;animation:flewPop .35s cubic-bezier(.18,.89,.32,1.28)}
+@keyframes flewPop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.win-float{position:absolute;left:50%;top:46%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#7ef0a8;text-shadow:0 0 18px rgba(74,222,128,.8);z-index:8;pointer-events:none;animation:winUp 1.4s ease forwards}
+@keyframes winUp{from{opacity:0;transform:translate(-50%,12px) scale(.6)}20%{opacity:1}to{opacity:0;transform:translate(-50%,-70px) scale(1.2)}}
+.wait-info{position:absolute;left:12px;bottom:48px;background:rgba(8,12,26,.8);backdrop-filter:blur(6px);padding:9px 15px;border-radius:12px;font-size:11.5px;font-weight:700;color:#dfe3f7;display:none;flex-direction:column;gap:3px;z-index:2;border:1px solid rgba(255,255,255,.1)}
+.wi-count{color:#f7a83c;font-size:14px;font-weight:900}
+.toast{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) scale(.85);background:rgba(12,16,38,.96);border:1px solid rgba(255,255,255,.18);padding:12px 22px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:6;text-align:center;max-width:85%}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.toast.win{border-color:#4ade80;color:#7ef0a8}
+.toast.lose{border-color:#ee4037;color:#ff8a8a}
+.legend{display:flex;gap:6px;margin-top:8px}
+.lg{flex:1;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px;font-size:8.5px;font-weight:800;color:#cdd2ee}
+.lg i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.lg-g i{background:#3fd41b;box-shadow:0 0 8px rgba(63,212,27,.7)}
+.lg-r i{background:#ee3527;box-shadow:0 0 8px rgba(238,53,39,.7)}
+.lg-y i{background:#f2a021;box-shadow:0 0 8px rgba(242,160,33,.7)}
+.panel{background:linear-gradient(160deg,#1e2449,#171c38);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;display:grid;grid-template-columns:1fr 40%;gap:9px;margin-top:8px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.p-left{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-content:start}
+.amt-wrap{grid-column:1/-1;position:relative}
+.amt{width:100%;height:50px;background:#fff;border:none;border-radius:10px;color:#1b2142;font-size:22px;font-weight:800;padding:0 44px 0 14px;font-family:inherit;outline:none}
+.amt.err{box-shadow:0 0 0 3px #ee4037}
+.amt:disabled{opacity:.6}
+.amt-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:#1b2142;font-size:20px;font-weight:900;cursor:pointer;padding:8px;font-family:inherit}
+.amt-clear:disabled{opacity:.3}
+.q{height:42px;background:#3a4170;border:none;border-radius:10px;color:#fff;font-weight:600;font-size:15px;cursor:pointer;font-family:inherit;transition:.15s}
+.q:active{transform:scale(.94);background:#4a5188}
+.q:disabled{opacity:.4}
+.p-right{display:flex;flex-direction:column;gap:7px}
+.auto-btn{height:38px;background:transparent;border:1.5px solid #f7941e;color:#f7941e;font-weight:700;font-size:11.5px;border-radius:10px;cursor:pointer;font-family:inherit}
+.auto-btn.on{background:linear-gradient(135deg,#f89b1c,#ee4037);color:#fff;border-color:transparent}
+.bet-btn{flex:1;min-height:100px;border:none;border-radius:12px;color:#fff;font-family:inherit;font-weight:800;font-size:17px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.2;padding:6px;transition:.15s;box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.bet-btn:active{transform:scale(.97)}
+.bet-btn .b-main{font-size:17px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.bet-btn .b-sub{font-size:11.5px;font-weight:700;opacity:.95}
+.bet-btn.bet{background:linear-gradient(180deg,#3fd41b,#1e9c07)}
+.bet-btn.cancel{background:linear-gradient(180deg,#ee3527,#c81818)}
+.bet-btn.cash{background:linear-gradient(180deg,#f2a021,#e0820c);animation:cashGlow 1s infinite}
+@keyframes cashGlow{50%{box-shadow:0 8px 28px rgba(242,160,33,.65),inset 0 1px 0 rgba(255,255,255,.25)}}
+.bet-btn.locked{background:linear-gradient(180deg,#5a5f7a,#3e4258);cursor:default;filter:saturate(.5)}
+.bet-btn:disabled{filter:saturate(.55) brightness(.85);cursor:default}
+.stats{margin-top:10px;background:linear-gradient(135deg,#f89b1c,#ee4037);display:grid;grid-template-columns:1.05fr 1.15fr 1fr;padding:11px 4px 13px;border-radius:12px;text-align:center;box-shadow:0 8px 22px rgba(238,64,55,.25)}
+.s-lab{font-size:13.5px;font-weight:600}
+.s-val{font-size:15px;font-weight:800;margin-top:5px}
+.s-cur{font-size:13px;font-weight:700;margin-top:2px}
+.table-wrap{margin-top:10px}
+.thead{display:grid;grid-template-columns:30% 16% 27% 27%;padding:11px;font-size:12px;color:#8b91b8;font-weight:600}
+.thead div:nth-child(2){text-align:center}
+.thead div:nth-child(3),.thead div:nth-child(4){text-align:right}
+.tbody{max-height:430px;overflow-y:auto}
+.row{display:grid;grid-template-columns:30% 16% 27% 27%;padding:16px 12px;font-size:13.5px;font-weight:600;background:#1a2043;margin-bottom:3px;border-radius:8px}
+.row div:nth-child(2){text-align:center}
+.row .c-bet,.row .c-win{text-align:right}
+.row.won .c-name,.row.won .c-odds,.row.won .c-win{color:#7be382}
+.row.lost .c-name,.row.lost .c-odds,.row.lost .c-win{color:#ff7b7b}
+.row.you{background:#283059;box-shadow:inset 3px 0 0 #f7941e}
+.row.you .c-name{color:#ffb15c}
+.modal-ov{position:fixed;inset:0;background:rgba(5,8,20,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;backdrop-filter:blur(6px)}
+.modal-ov.open{display:flex}
+.modal{background:#1a2043;border-radius:16px;max-width:380px;width:100%;max-height:80vh;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.1)}
+.m-head{padding:16px 18px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.m-close{background:none;border:none;color:#8b91b8;font-size:18px;cursor:pointer}
+.m-body{padding:14px 18px;overflow-y:auto;font-size:13.5px;line-height:1.9;color:#cdd2ee}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <button class="btn-tc" id="tcBtn">T&amp;C</button>
+    <div class="btn-live"><i></i> LIVE 24/7</div>
+  </div>
+
+  <div class="game-wrap">
+    <canvas id="cv"></canvas>
+    <div class="bal-pill" id="balPill"><small>BAL</small><span id="balVal">0.00</span></div>
+    <button class="snd-btn" id="sndBtn">SOUND ON</button>
+    <div class="mult" id="mult">1.00x</div>
+    <div class="flew" id="flew">FLEW AWAY!</div>
+    <div class="wait-info" id="waitInfo">
+      <div>WAITING FOR NEXT ROUND</div>
+      <div class="wi-count" id="wCount">Starting in 6.0s</div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="legend">
+    <div class="lg lg-g"><i></i>GREEN = BET</div>
+    <div class="lg lg-r"><i></i>RED = CANCEL / WAIT</div>
+    <div class="lg lg-y"><i></i>YELLOW = CASH OUT</div>
+  </div>
+
+  <div id="panelA"></div>
+  <div id="panelB"></div>
+
+  <div class="stats">
+    <div><div class="s-lab">Number of bets</div><div class="s-val"><span id="stBets">0</span></div><div class="s-cur">&nbsp;</div></div>
+    <div><div class="s-lab">Total bets</div><div class="s-val"><span id="stStake">0</span></div><div class="s-cur">BDT</div></div>
+    <div><div class="s-lab">Total winnings</div><div class="s-val"><span id="stWin">0</span></div><div class="s-cur">BDT</div></div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="thead"><div>USERNAME</div><div>ODDS</div><div>BET</div><div>WIN</div></div>
+    <div class="tbody" id="tbody"></div>
+  </div>
+
+  <div class="modal-ov" id="tcModal">
+    <div class="modal">
+      <div class="m-head">How To Play <button class="m-close" data-close="tcModal">X</button></div>
+      <div class="m-body">
+        ১. টাইমার চলাকালীন <b style="color:#7be382">সবুজ BET</b> চাপুন — ব্যালেন্স থেকে টাকা কাটবে, বাটন লাল হবে<br>
+        ২. প্লেন ওঠার সাথে সাথে লাল বাটন <b style="color:#f2a021">হলুদ CASH OUT</b> হবে — ভিতরে টাকা গুণ অনুযায়ী বাড়তে থাকবে<br>
+        ৩. প্লেন ফাটার আগে হলুদে চাপ দিলে বেট + জিতের টাকা সাথে সাথে পাবেন, বাটন আবার সবুজ হবে<br>
+        ৪. উড়ানকালীনও সবুজ বাটনে নতুন বেট করা যায় — পরের রাউন্ডে অটো চালু হবে<br>
+        ৫. লাল CANCEL চাপলে টাকা সাথে সাথে ফেরত<br>
+        ৬. প্লেন ফাটলে যারা ক্যাশ আউট করতে পারে নি তাদের বেট হারাবে<br>
+        ৭. প্রতি রাউন্ডে আনলিমিটেড বেট — সর্বনিম্ন ৳1
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<template id="panelTpl">
+  <div class="panel">
+    <div class="p-left">
+      <div class="amt-wrap">
+        <input class="amt" type="number" min="1" step="any" placeholder="0" inputmode="decimal">
+        <button class="amt-clear">X</button>
+      </div>
+      <button class="q" data-v="20">20</button>
+      <button class="q" data-v="100">100</button>
+      <button class="q" data-v="300">300</button>
+      <button class="q" data-v="800">800</button>
+      <button class="q" data-v="3000">3000</button>
+      <button class="q" data-v="10000">10000</button>
+    </div>
+    <div class="p-right">
+      <button class="auto-btn">AUTOPLAY OFF</button>
+      <button class="bet-btn bet">
+        <span class="b-main">Bet</span>
+        <span class="b-sub">10.00 BDT</span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<script>
+/* ================= FIREBASE ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDhbQlpzwb6CVKz4sETxa_4Kcdfk18xHo0",
+  authDomain: "m80bet.firebaseapp.com",
+  databaseURL: "https://m80bet-default-rtdb.firebaseio.com",
+  projectId: "m80bet",
+  storageBucket: "m80bet.firebasestorage.app",
+  messagingSenderId: "236087695197",
+  appId: "1:236087695197:web:9a1840d76c32e6097a3ab4",
+  measurementId: "G-7WLTBZSFKX"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+let serverOffset=0;
+db.ref('.info/serverTimeOffset').on('value',s=>serverOffset=s.val()||0);
+const nowMs=()=>Date.now()+serverOffset;
+
+/* =========================================================
+   💰 রিয়েল অ্যাপ ব্যালেন্স (optimistic)
+========================================================= */
+let USER_KEY=null;
+try{USER_KEY=localStorage.getItem('bd71_user');}catch(e){USER_KEY=null;}
+let balance=0,balanceLoaded=false;
+
+if(USER_KEY){
+  db.ref('users/'+USER_KEY+'/balance').on('value',s=>{
+    balance=parseFloat(s.val())||0;balanceLoaded=true;renderBalance();
+  });
+}else{
+  try{parent.postMessage({type:'bd71_get_balance'},'*');}catch(e){}
+}
+window.addEventListener('message',e=>{
+  const d=e.data;
+  if(d&&d.type==='bd71_balance'){balance=parseFloat(d.balance)||0;balanceLoaded=true;renderBalance();}
+});
+function tryDeduct(amount,cb){
+  if(!USER_KEY){cb(false);return;}
+  balance-=amount;renderBalance();
+  db.ref('users/'+USER_KEY+'/balance').transaction(v=>{
+    v=parseFloat(v)||0;
+    if(v<amount)return;
+    return v-amount;
+  },(err,ok)=>{
+    if(ok){recordTx('Aviator Bet',amount,'Premium Aviator bet ৳'+amount.toFixed(2));cb(true);}
+    else{balance+=amount;renderBalance();cb(false);}
+  });
+}
+function refundBalance(amount){
+  if(!USER_KEY)return;
+  db.ref('users/'+USER_KEY+'/balance').transaction(v=>(parseFloat(v)||0)+amount);
+}
+function tryAdd(amount,note){
+  if(!USER_KEY)return;
+  db.ref('users/'+USER_KEY+'/balance').transaction(v=>(parseFloat(v)||0)+amount);
+  recordTx('Aviator Win',amount,note);
+}
+function recordTx(type,amount,note){
+  if(!USER_KEY)return;
+  db.ref('users/'+USER_KEY+'/transactions').push({type:type,amount:amount,method:'Aviator Premium',status:'accepted',note:note||'',date:new Date().toLocaleString(),timestamp:Date.now()});
+}
+
+/* ================= DOM ================= */
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const multEl=$('#mult'),flewEl=$('#flew'),waitInfo=$('#waitInfo'),wCount=$('#wCount');
+const balVal=$('#balVal'),balPill=$('#balPill');
+const stBets=$('#stBets'),stStake=$('#stStake'),stWin=$('#stWin');
+const tbody=$('#tbody'),toastEl=$('#toast'),tpl=$('#panelTpl');
+
+const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const R=(a,b)=>a+Math.random()*(b-a);
+const RI=(a,b)=>Math.floor(R(a,b+1));
+
+/* ফেজ ভ্যারিয়েবল — প্যানেলের আগে ডিক্লেয়ার */
+const WAIT_MS=6000,K=0.11,CRASH_HOLD=2600,MAX_FLIGHT=70000;
+let localPhase='boot';
+let mult=1,crashT0=0,crashP=0;
+let crashPos={x:0,y:0},crashDir={x:1,y:0},crashAng=-0.4;
+let flash=0,lastFrame=performance.now(),lastTable=0;
+
+const PLANE_URL='https://d3tx3wg2jy0sui.cloudfront.net/6d17852be76a4bcaa722a788d9e1610b.webp';
+const PLANE_SIZE=78;
+const planeImg=new Image();let planeReady=false;
+planeImg.onload=()=>planeReady=true;
+planeImg.src=PLANE_URL;
+
+let AC=null,soundOn=true;
+function beep(f,d,type,g){
+  type=type||'sine';g=(g===undefined)?.04:g;
+  if(!soundOn)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),ga=AC.createGain();
+    o.type=type;o.frequency.value=f;
+    ga.gain.setValueAtTime(g,AC.currentTime);
+    ga.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+    o.connect(ga);ga.connect(AC.destination);o.start();o.stop(AC.currentTime+d);
+  }catch(e){}
+}
+ $('#sndBtn').onclick=()=>{
+  soundOn=!soundOn;
+  const b=$('#sndBtn');
+  b.textContent=soundOn?'SOUND ON':'SOUND OFF';
+  b.classList.toggle('off',!soundOn);
+};
+
+function renderBalance(){
+  balVal.textContent=fmt(balance);
+  balPill.classList.toggle('low',balanceLoaded&&balance<20);
+}
+balPill.onclick=()=>{showToast('Balance: '+fmt(balance)+' BDT'+(balanceLoaded?'':' (loading...)'));};
+
+let toastT=null;
+function showToast(msg,cls){
+  toastEl.textContent=msg;toastEl.className='toast show '+(cls||'');
+  clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),1900);
+}
+function winFloat(txt){
+  const el=document.createElement('div');
+  el.className='win-float';el.textContent=txt;
+  document.querySelector('.game-wrap').appendChild(el);
+  setTimeout(()=>el.remove(),1500);
+}
+
+/* ================= CANVAS ================= */
+let W=0,H=0;
+function resize(){
+  const dpr=window.devicePixelRatio||1;
+  const r=cv.parentElement.getBoundingClientRect();
+  W=r.width;H=r.height;
+  cv.width=W*dpr;cv.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resize);resize();
+
+function P0(){return{x:16,y:H-18}}
+function P1(){return{x:W*.52,y:H-6}}
+function P2(){return{x:W-30,y:22}}
+function bez(a,b,c,t){const u=1-t;return{x:u*u*a.x+2*u*t*b.x+t*t*c.x,y:u*u*a.y+2*u*t*b.y+t*t*c.y}}
+const prog=t=>1-Math.exp(-t/3.0);
+
+let bgScroll=0;
+const stars=[];
+for(let i=0;i<26;i++)stars.push({x:Math.random(),y:Math.random()*0.75,r:R(.5,1.6),tw:R(0,6.3)});
+function drawBG(dt,flying){
+  if(flying)bgScroll+=dt*14;
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#232a55');g.addColorStop(1,'#181e3e');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{
+    const sx=((s.x*W - bgScroll*(.3+s.r*.25))%(W+20)+(W+20))%(W+20)-10;
+    const tw=.35+.4*Math.abs(Math.sin(s.tw+Date.now()/1000));
+    ctx.fillStyle='rgba(200,210,255,'+tw.toFixed(2)+')';
+    ctx.beginPath();ctx.arc(sx,s.y*H,s.r,0,7);ctx.fill();
+  });
+  ctx.strokeStyle='rgba(150,160,215,.09)';ctx.lineWidth=1;ctx.setLineDash([4,7]);
+  [0.28,0.52,0.76].forEach(f=>{ctx.beginPath();ctx.moveTo(0,H*f);ctx.lineTo(W,H*f);ctx.stroke();});
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(170,180,225,.3)';
+  for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(14+i*(W-28)/5,H-13,2.5,0,7);ctx.fill();}
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(13,H-62-i*(H-118)/3,2.5,0,7);ctx.fill();}
+}
+function drawTrail(p){
+  const a=P0(),b=P1(),c=P2();
+  ctx.save();
+  ctx.strokeStyle='#ffd044';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.shadowColor='rgba(255,200,60,.6)';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);
+  for(let i=1;i<=60;i++){const q=bez(a,b,c,p*i/60);ctx.lineTo(q.x,q.y);}
+  ctx.stroke();ctx.restore();
+  const e=bez(a,b,c,p);
+  ctx.save();ctx.fillStyle='#f4802a';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(e.x,e.y,6,0,7);ctx.fill();ctx.restore();
+}
+function planePos(p){
+  const a=P0(),b=P1(),c=P2();
+  const q=bez(a,b,c,p);
+  return{x:q.x,y:q.y,ang:-0.40};
+}
+function drawPlaneSprite(x,y,ang){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+  if(planeReady){
+    const w=PLANE_SIZE,h=w*planeImg.height/planeImg.width;
+    ctx.drawImage(planeImg,-w/2,-h/2,w,h);
+  }else{
+    ctx.fillStyle='#f7c53d';ctx.beginPath();ctx.ellipse(0,0,22,8,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+let confetti=[];
+function spawnConfetti(x,y){
+  confetti=[];
+  for(let i=0;i<36;i++){
+    const a=R(0,Math.PI*2),sp=R(70,380);
+    confetti.push({x,y,vx:Math.cos(a)*sp+80,vy:Math.sin(a)*sp-90,r:R(0,6.3),vr:R(-9,9),len:R(6,14),life:R(.8,1.6),t:0,col:Math.random()<.85?'#ffffff':'#ffd34d'});
+  }
+}
+function drawConfetti(dt){
+  confetti=confetti.filter(p=>p.t<p.life);
+  for(const p of confetti){
+    p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=430*dt;p.r+=p.vr*dt;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+    ctx.globalAlpha=Math.max(0,1-p.t/p.life);ctx.fillStyle=p.col;
+    ctx.fillRect(-p.len/2,-1.6,p.len,3.2);
+    ctx.restore();ctx.globalAlpha=1;
+  }
+}
+
+/* ================= ক্র্যাশ জেনারেটর (হাউস এজ) ================= */
+function randomCrash(){
+  const r=Math.random();
+  if(r<0.50)return +(1.01+Math.random()*0.99).toFixed(2);
+  if(r<0.75)return +(2.00+Math.random()*3.00).toFixed(2);
+  if(r<0.90)return +(5.00+Math.random()*10.0).toFixed(2);
+  if(r<0.98)return +(15.0+Math.random()*35.0).toFixed(2);
+  return +(50+Math.random()*50).toFixed(2);
+}
+
+/* =========================================================
+   🔄 রাউন্ড ইঞ্জিন — স্টল-প্রুফ
+========================================================= */
+let cur=null;
+
+function tryCreateRound(){
+  db.ref('av3_current').transaction(c=>{
+    if(c===null)return{roundId:Date.now(),startAt:nowMs()+2000,crash:randomCrash()};
+    return;
+  });
+}
+function advanceRound(r){
+  /* ✅ আগে লোকাল — গেম কখনো আটকাবে না */
+  cur={roundId:r.roundId+1,startAt:nowMs()+CRASH_HOLD,crash:randomCrash()};
+  if(r.local)return;
+  /* তারপর শেয়ার্ড রাউন্ড আপডেট (best-effort) */
+  db.ref('av3_current').transaction(c=>{
+    if(c&&c.roundId===r.roundId)return cur;
+    return;
+  });
+}
+db.ref('av3_current').on('value',s=>{
+  const v=s.val();
+  if(!v){tryCreateRound();return;}
+  if(!cur){cur=v;return;}
+  if(v.roundId>cur.roundId){cur=v;}
+});
+/* ফলব্যাক: Firebase ২ সেকেন্ডে না এলে লোকাল রাউন্ড */
+setTimeout(()=>{
+  if(!cur)cur={roundId:Date.now(),startAt:nowMs()+1500,crash:randomCrash(),local:true};
+},2000);
+/* ওয়াচডগ */
+setInterval(()=>{
+  if(cur&&nowMs()-cur.startAt>WAIT_MS+MAX_FLIGHT)advanceRound(cur);
+},3000);
+
+/* ================= ফেক প্লেয়ার + টেবিল ================= */
+let players=[];
+function renderTable(){
+  let stake=0,win=0;players.forEach(p=>{stake+=p.bet;win+=p.win;});
+  stBets.textContent=players.length;
+  stStake.textContent=fmt(stake);
+  stWin.textContent=fmt(win);
+  tbody.innerHTML=players.map(p=>{
+    let cls='';
+    if(p.out)cls+='won ';
+    if(p.lost)cls+='lost ';
+    if(p.you)cls+='you';
+    return '<div class="row '+cls+'"><div class="c-name">'+(p.you?'You':p.name)+'</div>'+
+      '<div class="c-odds">x'+(p.out?p.odds.toFixed(2):'0')+'</div>'+
+      '<div class="c-bet">'+fmt(p.bet)+' BDT</div>'+
+      '<div class="c-win">'+fmt(p.win)+' BDT</div></div>';
+  }).join('');
+}
+const BETS=[20,50,75,100,150,200,250,300,375,450,500,600,750,800,1000,1500,2000,2500,3000,5000];
+function genPlayers(){
+  players=[];
+  const n=RI(18,55);
+  for(let i=0;i<n;i++){
+    const bet=+(BETS[RI(0,BETS.length-1)]*R(.85,1.25)).toFixed(2);
+    const target=randomCrash();
+    players.push({name:'*******'+RI(10,99),bet:bet,target:target,out:false,lost:false,odds:0,win:0,you:false});
+  }
+  players.sort((a,b)=>b.bet-a.bet);
+}
+function tickPlayers(){
+  for(const p of players){
+    if(!p.out&&!p.lost&&!p.you&&p.target<=mult){
+      p.out=true;p.odds=p.target;p.win=+(p.bet*p.odds).toFixed(2);
+    }
+  }
+}
+
+/* =========================================================
+   🎫 বেট প্যানেল
+========================================================= */
+const panels=[];
+function makePanel(host){
+  host.appendChild(tpl.content.cloneNode(true));
+  const root=host.querySelector('.panel');
+  const amt=root.querySelector('.amt');
+  const clear=root.querySelector('.amt-clear');
+  const qbtns=[].slice.call(root.querySelectorAll('.q'));
+  const autoBtn=root.querySelector('.auto-btn');
+  const betBtn=root.querySelector('.bet-btn');
+  const bMain=betBtn.querySelector('.b-main');
+  const bSub=betBtn.querySelector('.b-sub');
+  const st={state:'idle',bet:0,amt:10,auto:false,row:null,busy:false};
+  amt.value='10';
+
+  const getAmt=()=>{const v=parseFloat(amt.value);if(isNaN(v))return 0;return Math.floor(v*100)/100;};
+  const lockInputs=l=>{amt.disabled=l;clear.disabled=l;qbtns.forEach(b=>b.disabled=l);};
+  function setBtn(cls,main,sub,dis){
+    betBtn.className='bet-btn '+cls;
+    bMain.textContent=main;
+    bSub.textContent=sub||'';bSub.style.display=sub?'':'none';
+    betBtn.disabled=!!dis;
+  }
+  function shake(){amt.classList.remove('err');void amt.offsetWidth;amt.classList.add('err');}
+  function syncYou(){
+    if(st.state==='placed'){
+      if(!st.row){st.row={name:'You',you:true,bet:st.bet,odds:0,win:0,out:false,lost:false};players.unshift(st.row);}
+      else{st.row.bet=st.bet;if(players.indexOf(st.row)<0)players.unshift(st.row);}
+    }
+  }
+  function updateBtn(){
+    if(st.state==='idle'){
+      setBtn('bet','Bet',fmt(st.amt)+' BDT','');
+    }else if(st.state==='placed'){
+      if(localPhase==='fly'){
+        setBtn('cash','Cash Out',fmt(st.bet*mult)+' BDT','');
+      }else{
+        setBtn('cancel','Cancel','','');
+      }
+    }else if(st.state==='queued'){
+      setBtn('cancel','Cancel','Waiting next round','');
+    }else if(st.state==='lost'){
+      setBtn('locked','LOST','-'+fmt(st.bet)+' BDT',true);
+    }
+  }
+  function place(){
+    if(st.busy||st.state!=='idle')return;
+    const a=getAmt();
+    if(a<1){shake();showToast('Minimum bet ৳1','lose');return;}
+    if(!USER_KEY){showToast('অ্যাপে লগইন করে আসুন!','lose');return;}
+    if(!balanceLoaded){showToast('Balance loading...','lose');return;}
+    if(a>balance){shake();showToast('Not enough balance!','lose');return;}
+    st.busy=true;lockInputs(true);
+    tryDeduct(a,ok=>{
+      st.busy=false;
+      if(!ok){lockInputs(false);shake();showToast('Not enough balance!','lose');return;}
+      st.bet=a;st.amt=a;
+      st.state=(localPhase==='fly')?'queued':'placed';
+      if(st.state==='placed')syncYou();
+      updateBtn();renderTable();
+      beep(600,.08,'square',.03);
+    });
+  }
+  function cancelBet(){
+    if(st.state!=='placed'&&st.state!=='queued')return;
+    if(st.bet<=0){st.state='idle';lockInputs(false);updateBtn();return;}
+    if(USER_KEY){balance+=st.bet;renderBalance();}
+    refundBalance(st.bet);
+    recordTx('Aviator Refund',st.bet,'Bet cancelled — refunded');
+    if(st.row){const i=players.indexOf(st.row);if(i>=0)players.splice(i,1);st.row=null;}
+    st.bet=0;st.state='idle';
+    lockInputs(false);updateBtn();renderTable();
+    showToast('Cancelled — money refunded','win');
+  }
+  function cashout(){
+    if(st.state!=='placed')return;
+    const m=(localPhase==='fly')?mult:1;
+    const win=+(st.bet*m).toFixed(2);
+    if(USER_KEY){balance+=win;renderBalance();}
+    if(m>1){
+      tryAdd(win,'Premium Aviator cashout @ '+m.toFixed(2)+'x');
+      if(st.row){st.row.out=true;st.row.odds=+m.toFixed(2);st.row.win=win;}
+      showToast('CASHED OUT +'+fmt(win)+' BDT @ '+m.toFixed(2)+'x','win');
+      winFloat('+'+fmt(win)+' BDT');
+      if(cur&&localPhase==='fly'){
+        const q=planePos(Math.min(prog((nowMs()-cur.startAt-WAIT_MS)/1000),1));
+        spawnConfetti(q.x,q.y);
+      }
+      beep(880,.1,'sine',.05);setTimeout(()=>beep(1320,.14,'sine',.05),90);
+    }else{
+      refundBalance(st.bet);
+      recordTx('Aviator Refund',st.bet,'Returned @ 1.00x');
+      if(st.row){const i=players.indexOf(st.row);if(i>=0)players.splice(i,1);}
+      showToast('Returned '+fmt(win)+' BDT','win');
+    }
+    st.bet=0;st.state='idle';st.row=null;
+    lockInputs(false);updateBtn();renderTable();
+  }
+  betBtn.onclick=()=>{
+    if(st.busy)return;
+    if(st.state==='idle')place();
+    else if(st.state==='placed'){
+      if(localPhase==='fly')cashout();
+      else cancelBet();
+    }
+    else if(st.state==='queued')cancelBet();
+  };
+  qbtns.forEach(b=>b.onclick=()=>{if(amt.disabled)return;amt.value=b.dataset.v;});
+  clear.onclick=()=>{amt.value='0';};
+  autoBtn.onclick=()=>{
+    st.auto=!st.auto;
+    autoBtn.classList.toggle('on',st.auto);
+    autoBtn.textContent=st.auto?'AUTOPLAY ON':'AUTOPLAY OFF';
+  };
+  function autoPlace(){
+    const a=getAmt();
+    if(a>=1&&USER_KEY&&balanceLoaded&&a<=balance){
+      lockInputs(true);
+      tryDeduct(a,ok=>{
+        if(ok){st.bet=a;st.amt=a;st.state='placed';syncYou();updateBtn();renderTable();}
+        else lockInputs(false);
+      });
+    }
+  }
+  return{
+    st:st,
+    refresh:updateBtn,
+    onWaitStart(){
+      if(st.state==='queued'){
+        st.state='placed';
+        syncYou();
+      }else if(st.state==='lost'){
+        st.state='idle';st.bet=0;st.row=null;lockInputs(false);
+        if(st.auto)autoPlace();
+      }
+      updateBtn();renderTable();
+    },
+    onCrash(cv){
+      if(st.state!=='placed')return;
+      st.state='lost';
+      if(st.row){st.row.lost=true;st.row.out=false;st.row.win=0;}
+      recordTx('Aviator Loss',st.bet,'Premium Aviator crashed @ '+cv.toFixed(2)+'x');
+      showToast('FLEW AWAY — LOST '+fmt(st.bet)+' BDT','lose');
+      lockInputs(false);
+      beep(180,.3,'sawtooth',.05);
+      updateBtn();renderTable();
+    },
+    tick(){
+      if(st.state==='placed'&&localPhase==='fly'){
+        bSub.textContent=fmt(st.bet*mult)+' BDT';
+      }
+    }
+  };
+}
+
+/* =========================================================
+   ⚙️ ফেজ মেশিন
+========================================================= */
+function enterWait(){
+  localPhase='wait';mult=1;
+  multEl.style.display='none';multEl.classList.remove('crash');
+  flewEl.style.display='none';
+  waitInfo.style.display='flex';
+  genPlayers();
+  panels.forEach(p=>p.onWaitStart());
+  renderTable();
+}
+function enterFly(){
+  localPhase='fly';
+  waitInfo.style.display='none';
+  multEl.style.display='block';multEl.classList.remove('crash');
+  multEl.textContent='1.00x';
+  flewEl.style.display='none';
+  panels.forEach(p=>p.refresh());
+  beep(320,.14,'triangle',.05);
+}
+function doCrash(){
+  if(localPhase!=='fly')return;
+  localPhase='crash';
+  crashT0=performance.now();
+  const ft=(nowMs()-cur.startAt-WAIT_MS)/1000;
+  crashP=Math.min(prog(ft),1);
+  const q=planePos(crashP);
+  crashPos={x:q.x,y:q.y};
+  crashAng=q.ang;
+  crashDir={x:Math.cos(q.ang),y:Math.sin(q.ang)};
+  spawnConfetti(q.x,q.y);flash=1;
+  mult=cur.crash;
+  multEl.textContent=mult.toFixed(2)+'x';
+  multEl.classList.add('crash');
+  flewEl.style.display='block';
+  setTimeout(()=>{flewEl.style.display='none';},1700);
+  players.forEach(pl=>{if(!pl.you&&!pl.out)pl.lost=true;});
+  panels.forEach(pn=>pn.onCrash(cur.crash));
+  renderTable();
+  advanceRound(cur);
+  beep(90,.5,'sawtooth',.06);
+}
+function drawScene(now,dt){
+  drawBG(dt,localPhase==='fly');
+  if(localPhase==='fly'&&cur){
+    const ft=Math.max(0,(nowMs()-cur.startAt-WAIT_MS)/1000);
+    const p=Math.min(prog(ft),1);
+    drawTrail(p);
+    const q=planePos(p);
+    let x=q.x,y=q.y,ang=q.ang;
+    if(p>0.96){y+=Math.sin(now/240)*4;ang+=Math.sin(now/240)*.03;}
+    drawPlaneSprite(x,y,ang);
+  }else if(localPhase==='crash'){
+    drawTrail(crashP);
+    const dist=(now-crashT0)/1000*1150;
+    const x=crashPos.x+crashDir.x*dist,y=crashPos.y+crashDir.y*dist;
+    if(x<W+160&&y>-160)drawPlaneSprite(x,y,crashAng);
+    drawConfetti(dt);
+  }else{
+    const bob=Math.sin(now/300)*3;
+    drawPlaneSprite(52,H-40+bob,-0.38+bob*.012);
+  }
+  if(flash>0){ctx.fillStyle='rgba(255,70,70,'+(flash*.15).toFixed(3)+')';ctx.fillRect(0,0,W,H);flash-=dt*2.5;}
+}
+function frame(now){
+  const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
+  if(!cur){
+    tryCreateRound();
+    drawScene(now,dt);
+    requestAnimationFrame(frame);return;
+  }
+  const t=nowMs()-cur.startAt;
+  if(localPhase==='crash'){
+    if(now-crashT0>=CRASH_HOLD)enterWait();
+  }else if(t<0){
+    if(localPhase!=='wait')enterWait();
+    wCount.textContent='Starting in '+Math.max(0,-t/1000).toFixed(1)+'s';
+  }else if(t<WAIT_MS){
+    if(localPhase!=='wait')enterWait();
+    wCount.textContent='Starting in '+Math.max(0,(WAIT_MS-t)/1000).toFixed(1)+'s';
+  }else{
+    const ft=(t-WAIT_MS)/1000;
+    mult=Math.exp(K*ft);
+    if(mult>=cur.crash){doCrash();}
+    else{
+      if(localPhase!=='fly')enterFly();
+      multEl.textContent=mult.toFixed(2)+'x';
+      tickPlayers();
+      panels.forEach(p=>p.tick());
+      if(now-lastTable>200){lastTable=now;renderTable();}
+    }
+  }
+  drawScene(now,dt);
+  requestAnimationFrame(frame);
+}
+
+/* ================= মোডাল ================= */
+ $('#tcBtn').onclick=()=>$('#tcModal').classList.add('open');
+document.querySelectorAll('.m-close').forEach(b=>b.onclick=()=>$('#'+b.dataset.close).classList.remove('open'));
+document.querySelectorAll('.modal-ov').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('open');});
+
+/* ================= বুট ================= */
+makePanel($('#panelA'));
+makePanel($('#panelB'));
+renderBalance();genPlayers();renderTable();
+tryCreateRound();
+requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
+</script>
+</body>
+</html>
+
+#https://iili.io/n9HYlJS.png

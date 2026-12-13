@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Spin Royale — BD WIN 71 CLUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ✅ যেকোনো লুকানো এরর স্ক্রিনে দেখাবে — নীরব মৃত্যু বন্ধ */
+window.onerror=function(m){
+  try{var el=document.getElementById('msg');
+    if(el){el.textContent='গেম সমস্যা: '+m;el.classList.add('show');
+      setTimeout(function(){el.classList.remove('show');},4000);}}catch(x){}
+};
+</script>
+<style>
+  :root{
+    --bg-0:#04060c; --bg-1:#0a0e1a; --bg-2:#0f1524;
+    --line:rgba(212,175,55,.20);
+    --line-2:rgba(212,175,55,.40);
+    --gold:#d4af37; --gold-lt:#f4e5a1; --gold-hi:#fff8dc; --gold-dk:#8a6d1f;
+    --ink:#f4ecd6; --mut:#9a917c; --mut-2:#6a6455;
+    --emerald:#10b981; --red:#ef4444;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(80vmax 60vmax at 15% -10%, rgba(212,175,55,.12), transparent 60%),
+      radial-gradient(70vmax 55vmax at 90% 110%, rgba(212,175,55,.09), transparent 60%),
+      radial-gradient(120vmax 90vmax at 50% 50%, var(--bg-1), var(--bg-0) 70%);
+    color:var(--ink); font-family:'Hind Siliguri',sans-serif;
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;touch-action:manipulation;color:inherit}
+  .noise{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");}
+  .wm{position:fixed;left:50%;top:50%;width:min(70vmin,600px);height:min(70vmin,600px);
+    transform:translate(-50%,-50%);opacity:.045;pointer-events:none;z-index:0;
+    animation:wmSpin 140s linear infinite}
+  @keyframes wmSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  #fx{position:fixed;inset:0;z-index:70;pointer-events:none}
+  #vig{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;
+    background:radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(180,20,20,.28) 100%),
+      radial-gradient(60% 40% at 50% 55%, rgba(212,175,55,.10), transparent 70%)}
+  body.vig #vig{animation:vigP .85s ease-in-out 5}
+  @keyframes vigP{50%{opacity:1}}
+
+  .frame{position:relative;z-index:2;height:100vh;height:100dvh;max-width:1060px;margin:0 auto;
+    display:flex;flex-direction:column;gap:clamp(8px,1.4vh,16px);
+    padding:clamp(14px,2.4vh,24px) clamp(16px,3vw,32px);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0) 30%),
+      linear-gradient(160deg, #0d1322 0%, #080c16 60%, #05070e 100%);
+    border:1px solid var(--line-2);
+    border-radius:clamp(18px,2.6vw,26px);overflow:hidden;
+    box-shadow:0 40px 100px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.5) inset,0 0 80px rgba(212,175,55,.08)}
+  .frame::before{content:'';position:absolute;inset:8px;border:1px solid rgba(212,175,55,.14);
+    border-radius:clamp(13px,2.1vw,19px);pointer-events:none}
+  .frame::after{content:'';position:absolute;left:15%;right:15%;top:0;height:1.5px;
+    background:linear-gradient(90deg,transparent,var(--gold-hi),var(--gold),var(--gold-hi),transparent);
+    opacity:.9;pointer-events:none;
+    filter:drop-shadow(0 0 6px rgba(212,175,55,.6))}
+
+  .hd{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand .mark{width:clamp(32px,5vh,42px);height:clamp(32px,5vh,42px);color:var(--gold);
+    flex:0 0 auto;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(212,175,55,.35))}
+  .brand h1{font-family:'Cinzel',serif;font-size:clamp(19px,3.4vh,28px);font-weight:800;
+    letter-spacing:.16em;line-height:1;white-space:nowrap;
+    background:linear-gradient(180deg,#fff8dc,#d4af37 55%,#8a6d1f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+  .brand .tag{font-size:clamp(10px,1.6vh,12.5px);color:var(--mut);margin-top:4px}
+  .hd-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+  .icon-btn{width:clamp(36px,5.8vh,44px);height:clamp(36px,5.8vh,44px);
+    border:1px solid var(--line-2);
+    background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01));
+    border-radius:12px;color:var(--mut);display:grid;place-items:center;cursor:pointer;
+    transition:.18s;flex:0 0 auto;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .icon-btn svg{width:19px;height:19px}
+
+  .livepill{display:flex;align-items:center;gap:9px;
+    border:1px solid rgba(16,185,129,.45);
+    background:linear-gradient(180deg, rgba(16,185,129,.1), rgba(16,185,129,.02));
+    border-radius:14px;padding:10px 18px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 4px 14px rgba(0,0,0,.4)}
+  .livepill .ldot2{width:8px;height:8px;border-radius:50%;background:var(--emerald);
+    box-shadow:0 0 10px var(--emerald);animation:pulse 1.8s infinite;flex:0 0 auto}
+  .livepill b{font-size:11.5px;font-weight:800;letter-spacing:.15em;color:#8dffce}
+
+  .livebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0;
+    background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
+    border:1px solid var(--line);
+    border-radius:99px;padding:6px 16px;font-size:clamp(11px,1.8vh,12.5px);color:var(--mut);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  .ldot{width:7px;height:7px;border-radius:50%;background:var(--emerald);flex:0 0 auto;
+    box-shadow:0 0 8px var(--emerald);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 8px var(--emerald), 0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 8px var(--emerald)}}
+  .livebar b{color:var(--ink);font-weight:600}
+  .lsep{color:var(--mut-2)}
+  .lmsg{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .28s}
+  .lmsg.fade{opacity:0}
+  .lmsg b{color:var(--gold);font-weight:600}
+
+  .zone{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;
+    gap:clamp(8px,1.4vh,14px);position:relative}
+  .reel{position:relative;height:clamp(120px,26vh,190px);overflow:hidden;flex:0 0 auto;
+    background:linear-gradient(180deg, #0a0e18, #05070e);
+    border:1px solid var(--line-2);
+    border-radius:18px;
+    box-shadow:inset 0 4px 24px rgba(0,0,0,.9), 0 8px 28px rgba(0,0,0,.5), 0 0 40px rgba(212,175,55,.08)}
+  .reel::before{content:'';position:absolute;left:0;right:0;top:0;height:26%;z-index:2;
+    pointer-events:none;border-radius:18px 18px 0 0;
+    background:linear-gradient(180deg, rgba(4,6,12,.92), rgba(4,6,12,.55) 45%, transparent)}
+  .reel::after{content:'';position:absolute;left:0;right:0;bottom:0;height:26%;z-index:2;
+    pointer-events:none;border-radius:0 0 18px 18px;
+    background:linear-gradient(0deg, rgba(4,6,12,.92), rgba(4,6,12,.55) 45%, transparent)}
+  .strip{position:absolute;left:0;top:50%;display:flex;gap:8px;will-change:transform}
+  .strip.fast .seg{filter:blur(2.4px) saturate(1.05) brightness(.95)}
+
+  .t0{--sbg:linear-gradient(160deg,#1c1016,#0c0609);--sbd:#3d2430;--sfg:#e08898;--scap:#8a4a5a;--sglow:transparent}
+  .t1{--sbg:linear-gradient(160deg,#0e1c17,#060d0a);--sbd:#1e4034;--sfg:#6ee0a8;--scap:#3d8a68;--sglow:rgba(110,224,168,.15)}
+  .t2{--sbg:linear-gradient(160deg,#14261e,#0a1610);--sbd:#2a5540;--sfg:#7ee8b0;--scap:#4a9a75;--sglow:rgba(126,232,176,.15)}
+  .t3{--sbg:linear-gradient(160deg,#2a2410,#16120a);--sbd:#5a4a1e;--sfg:#e8d47a;--scap:#8a7a3a;--sglow:rgba(232,212,122,.18)}
+  .t4{--sbg:linear-gradient(160deg,#3a2e0e,#1e1808);--sbd:#7a6020;--sfg:#f4d878;--scap:#a88a3a;--sglow:rgba(244,216,120,.22)}
+  .t5{--sbg:linear-gradient(160deg,#5a4410,#2e2208);--sbd:#a8862c;--sfg:#ffe9a8;--scap:#d4b45f;--sglow:rgba(255,233,168,.3)}
+  .t6{--sbg:linear-gradient(160deg,#e8c860,#c9a227);--sbd:#f4e5a1;--sfg:#241a06;--scap:#4a3810;--sglow:rgba(232,200,96,.55)}
+  .t7{--sbg:linear-gradient(160deg,#fff8dc,#f4e5a1 30%,#d4af37 70%,#e8c860);--sbd:#fff8dc;--sfg:#1a1204;--scap:#3a2a08;--sglow:rgba(255,248,220,.85)}
+
+  .seg{flex:0 0 auto;width:clamp(80px,12.5vw,108px);height:clamp(88px,19vh,142px);
+    border-radius:14px;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:var(--sbg);border:1.5px solid var(--sbd);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.14),inset 0 -14px 22px rgba(0,0,0,.35),
+      0 4px 12px rgba(0,0,0,.5), 0 0 22px var(--sglow)}
+  .seg::before{content:'';position:absolute;left:8%;right:8%;top:5px;height:22%;
+    border-radius:50%;
+    background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0))}
+  .seg .mul{font-family:'Cinzel',serif;font-weight:800;position:relative;
+    font-size:clamp(24px,5vh,38px);line-height:1;color:var(--sfg);
+    text-shadow:0 1px 0 rgba(0,0,0,.35), 0 0 14px var(--sglow)}
+  .seg .cap{font-size:clamp(9px,1.6vh,11px);color:var(--scap);font-weight:600;position:relative}
+  .t6 .seg::before,.t7 .seg::before{background:linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0))}
+  .t6 .mul,.t7 .mul{text-shadow:0 1px 0 rgba(255,255,255,.4)}
+
+  .needle{position:absolute;left:50%;top:0;bottom:0;width:0;z-index:3;transition:filter .3s}
+  .needle::before{content:'';position:absolute;left:-1.5px;top:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,var(--gold-hi),var(--gold),var(--gold-hi));
+    border-radius:2px;
+    box-shadow:0 0 10px rgba(212,175,55,.9), 0 0 20px rgba(212,175,55,.5)}
+  .needle::after{content:'';position:absolute;left:-8px;top:50%;margin-top:-8px;
+    width:16px;height:16px;
+    background:radial-gradient(circle at 35% 30%, #fff8dc, #d4af37 60%, #8a6d1f);
+    transform:rotate(45deg);
+    box-shadow:0 0 0 3px rgba(4,6,12,.9), 0 0 0 4px rgba(212,175,55,.5), 0 0 16px rgba(212,175,55,.9)}
+  .needle .tri{position:absolute;left:-9px;width:0;height:0;
+    border-left:9px solid transparent;border-right:9px solid transparent;
+    filter:drop-shadow(0 0 6px rgba(212,175,55,.8))}
+  .needle .tri.tp{top:0;border-top:10px solid var(--gold)}
+  .needle .tri.bt{bottom:0;border-bottom:10px solid var(--gold)}
+  .reel.spinning .needle{filter:drop-shadow(0 0 14px rgba(212,175,55,1))}
+
+  .stamp{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);
+    background:linear-gradient(160deg, #14192a, #080c16);
+    border:1.5px solid var(--gold);
+    border-radius:18px;
+    padding:clamp(9px,1.8vh,15px) clamp(20px,4.5vw,34px);text-align:center;pointer-events:none;opacity:0;
+    box-shadow:0 20px 60px rgba(0,0,0,.8), 0 0 40px rgba(212,175,55,.35), inset 0 1px 0 rgba(255,255,255,.08)}
+  .stamp .x{font-family:'Cinzel',serif;font-size:clamp(29px,5.8vh,44px);font-weight:800;line-height:1;
+    background:linear-gradient(180deg,#fff8dc,#d4af37 70%,#a8862c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 10px rgba(212,175,55,.5))}
+  .stamp .t{font-size:clamp(11px,2vh,14.5px);color:var(--ink);margin-top:4px;font-weight:500}
+  .stamp.bad{border-color:#6b3040}
+  .stamp.bad .x{background:linear-gradient(180deg,#ffc8d0,#e08898 60%,#8a4a5a);
+    -webkit-background-clip:text;background-clip:text;filter:none}
+  .stamp.big{border-width:2px;box-shadow:0 20px 70px rgba(0,0,0,.85), 0 0 70px rgba(212,175,55,.6)}
+  .stamp.show{animation:stampIn .5s cubic-bezier(.18,1.5,.35,1) forwards}
+  .stamp.hide{animation:stampOut .22s forwards}
+  @keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.55) rotate(-4deg)}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  @keyframes stampOut{to{opacity:0;transform:translate(-50%,-56%) scale(.92)}}
+
+  .reel.flash{animation:reelFlash .55s}
+  @keyframes reelFlash{0%,100%{box-shadow:inset 0 4px 24px rgba(0,0,0,.9), 0 0 40px rgba(212,175,55,.08)}
+    30%{box-shadow:inset 0 0 0 3px rgba(239,68,68,.7), 0 0 60px rgba(239,68,68,.4)}}
+  .reel.jolt{animation:jolt .45s}
+  @keyframes jolt{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}
+    40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+
+  .hist{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:24px;min-width:0}
+  .hist .lbl{font-size:11px;color:var(--mut-2);flex:0 0 auto;letter-spacing:.08em;text-transform:uppercase}
+  .hist-row{display:flex;gap:6px;overflow:hidden;flex:1;min-width:0}
+  .pill{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(11.5px,2vh,14px);
+    padding:3px 11px;border-radius:9px;border:1px solid var(--sbd);
+    background:var(--sbg);color:var(--sfg);
+    animation:pillIn .4s cubic-bezier(.2,1.3,.4,1);flex:0 0 auto;
+    box-shadow:0 3px 8px rgba(0,0,0,.5), 0 0 12px var(--sglow)}
+  @keyframes pillIn{from{transform:translateX(-16px) scale(.6);opacity:0}}
+  .round{font-size:11px;color:var(--mut-2);flex:0 0 auto}
+
+  .console{flex:0 0 auto;
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:clamp(11px,2vh,18px) clamp(14px,2.6vw,22px);
+    display:flex;align-items:center;gap:clamp(12px,2.2vw,24px);flex-wrap:wrap;user-select:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 24px rgba(0,0,0,.4);
+    backdrop-filter:blur(10px)}
+  .f-label{display:block;font-size:10.5px;color:var(--mut-2);letter-spacing:.1em;
+    text-transform:uppercase;margin-bottom:6px}
+  .step{display:flex;align-items:stretch;border:1px solid var(--line-2);
+    border-radius:13px;overflow:hidden;
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    box-shadow:inset 0 1px 4px rgba(0,0,0,.4)}
+  .step button{width:44px;height:clamp(46px,7.8vh,58px);background:transparent;border:0;
+    color:var(--mut);cursor:pointer;display:grid;place-items:center;transition:.18s}
+  .step button:hover{color:var(--gold);background:rgba(212,175,55,.1)}
+  .step button svg{width:16px;height:16px}
+  .bet-amt{min-width:clamp(116px,15.5vw,150px);text-align:center;display:flex;align-items:center;
+    justify-content:center;gap:8px;cursor:pointer;transition:.18s;
+    border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);
+    background:transparent;padding:0 10px}
+  .bet-amt b{font-family:'Cinzel',serif;font-size:clamp(19px,3.6vh,28px);font-weight:700;
+    line-height:1.1;white-space:nowrap;
+    background:linear-gradient(180deg,#fff8dc,#d4af37 70%,#a8862c);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .bet-amt .pen{width:14px;height:14px;color:var(--mut-2)}
+  .bet-amt.shake{animation:shakeX .4s}
+  @keyframes shakeX{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);color:var(--mut);border-radius:11px;
+    padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.18s;
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01))}
+  .chip:hover{color:var(--gold-lt);border-color:var(--gold)}
+  .console.lock .chip,.console.lock .step button{opacity:.35;pointer-events:none}
+  .msg{flex-basis:100%;font-size:13px;color:#fca5a5;display:none;text-align:center;font-weight:700}
+  .msg.show{display:block}
+
+  .spin-btn{position:relative;margin-left:auto;flex:0 0 auto;
+    width:clamp(108px,18.5vh,140px);height:clamp(108px,18.5vh,140px);
+    border:0;border-radius:50%;cursor:pointer;padding:0;background:transparent;
+    transition:transform .12s}
+  .sb-orbit{position:absolute;inset:-8px;border-radius:50%;
+    background:conic-gradient(from 0deg,#8a6d1f,#f4e5a1 18%,#d4af37 32%,#fff8dc 42%,
+      #d4af37 52%,#8a6d1f 68%,#f4e5a1 82%,#fff8dc 92%,#8a6d1f);
+    animation:orbit 3.6s linear infinite;
+    box-shadow:0 18px 44px rgba(0,0,0,.75), 0 0 40px rgba(212,175,55,.5), inset 0 0 20px rgba(255,248,220,.35)}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+  .spin-btn.busy .sb-orbit{animation-duration:.7s}
+  .sb-mid{position:absolute;inset:4px;border-radius:50%;
+    background:radial-gradient(circle at 50% 40%, #1a1204, #05070e 70%);
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.9), inset 0 -2px 8px rgba(212,175,55,.2)}
+  .sb-core{position:absolute;inset:14px;border-radius:50%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;overflow:hidden;
+    background:radial-gradient(circle at 50% 24%, #fff8dc 0%, #f4e5a1 22%, #d4af37 55%, #a8862c 82%, #6e5416);
+    color:#241a06;font-weight:800;font-size:clamp(15px,2.6vh,18px);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.85), inset 0 -12px 22px rgba(90,64,10,.55);
+    transition:.14s}
+  .sb-core::before{content:'';position:absolute;left:12%;right:12%;top:5%;height:42%;
+    border-radius:50%;background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,0))}
+  .sb-core::after{content:'';position:absolute;top:-30%;left:-80%;width:36%;height:160%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);
+    transform:rotate(18deg);animation:sheen 3.8s ease-in-out infinite}
+  @keyframes sheen{0%,55%{left:-80%}80%,100%{left:150%}}
+  .sb-core svg{width:clamp(28px,5vh,36px);height:clamp(28px,5vh,36px);position:relative}
+  .sb-core span{position:relative;line-height:1}
+  .spin-btn:hover{transform:translateY(-3px)}
+  .spin-btn:active{transform:translateY(2px)}
+  .spin-btn:disabled{cursor:wait}
+  .spinning-ico{animation:rot 1.4s cubic-bezier(.6,.1,.4,.9) infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  .overlay{position:fixed;inset:0;background:rgba(4,6,12,.72);backdrop-filter:blur(10px);
+    z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
+  .overlay.show{display:flex}
+
+  .pad{position:relative;width:min(92vw,368px);border-radius:28px;padding:22px;
+    background:linear-gradient(165deg, #131a2b 0%, #080c16 100%);
+    border:1px solid var(--gold);
+    box-shadow:0 40px 100px rgba(0,0,0,.85), 0 0 60px rgba(212,175,55,.25);
+    animation:padUp .4s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes padUp{from{opacity:0;transform:translateY(26px) scale(.92)}}
+  .pad-cap{display:flex;align-items:center;justify-content:center;gap:9px;
+    font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--gold-lt);margin-bottom:14px}
+  .pad-disp{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;
+    background:linear-gradient(180deg, #05070e, #0a0e18);
+    border-radius:18px;padding:16px 12px;
+    border:1px solid var(--line-2);
+    box-shadow:inset 0 6px 22px rgba(0,0,0,.95)}
+  .pad-disp .tk{color:var(--gold);font-size:24px;font-weight:700}
+  .pad-disp .v{font-family:'Cinzel',serif;font-size:38px;font-weight:800;line-height:1;min-width:50px;text-align:center;
+    background:linear-gradient(180deg,#fff8dc,#d4af37 70%,#a8862c);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .pad-disp .v.pop{animation:vPop .18s}
+  @keyframes vPop{40%{transform:scale(1.14)}}
+  .pad-disp .caret{width:2.5px;height:34px;background:var(--gold-lt);border-radius:2px;
+    animation:caretB 1s steps(1) infinite}
+  @keyframes caretB{50%{opacity:0}}
+  .pad-disp.shake{animation:shakeX .4s}
+  .pad-hint{text-align:center;font-size:12px;color:var(--mut);margin-top:11px;min-height:17px}
+  .pad-hint.err{color:#fca5a5;font-weight:600}
+  .pad-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .pad-grid button{height:clamp(52px,8.2vh,64px);border-radius:16px;
+    border:1px solid var(--line-2);cursor:pointer;
+    background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01));
+    color:var(--ink);font-family:'Cinzel',serif;font-size:21px;font-weight:700;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 3px 10px rgba(0,0,0,.4)}
+  .pad-grid button:active{transform:translateY(2px)}
+  .pad-grid button.op{color:var(--gold);font-size:25px}
+  .pad-grid button.ok{background:linear-gradient(160deg,#f4e5a1,#d4af37 55%,#a8862c);
+    color:#241a06;border-color:var(--gold-hi);font-size:26px;font-weight:900;
+    box-shadow:0 6px 20px rgba(212,175,55,.55)}
+  .rip{position:absolute;border-radius:50%;background:radial-gradient(rgba(212,175,55,.55),transparent 70%);
+    transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+  @keyframes rip{to{transform:scale(3.2);opacity:0}}
+
+  @media(max-width:700px){
+    .console{align-items:stretch;flex-direction:column;gap:12px}
+    .chips{justify-content:center}
+    .spin-btn{margin:0 auto}
+    .msg{text-align:center}
+    .brand .tag{display:none}
+  }
+  @media(max-height:640px){.livepill{display:none}}
+  @media(max-height:520px){.livebar{display:none}.frame{gap:6px}}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<svg class="wm" viewBox="0 0 200 200" aria-hidden="true">
+  <g fill="none" stroke="#d4af37" stroke-width="1">
+    <path d="M100 18 182 100 100 182 18 100Z"/>
+    <path d="M100 42 158 100 100 158 42 100Z"/>
+    <path d="M60 60h80v80H60Z"/>
+    <circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="34"/>
+  </g>
+</svg>
+<div id="vig"></div>
+<canvas id="fx"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="crown" viewBox="0 0 64 64">
+    <path d="M12 42 8.5 17.5 22.5 29 32 11.5 41.5 29 55.5 17.5 52 42Z"
+      fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="8.5" cy="13.5" r="3.4" fill="currentColor"/>
+    <circle cx="32" cy="7" r="3.6" fill="currentColor"/>
+    <circle cx="55.5" cy="13.5" r="3.4" fill="currentColor"/>
+    <rect x="11" y="46" width="42" height="8" rx="4" fill="currentColor"/>
+  </symbol>
+</defs></svg>
+
+<div class="frame">
+  <header class="hd">
+    <div class="brand">
+      <svg class="mark"><use href="#crown"/></svg>
+      <div>
+        <h1>SPIN <b>ROYALE</b></h1>
+        <div class="tag">রাজকীয় ভাগ্য — এক স্পিনেই জ্যাকপট</div>
+      </div>
+    </div>
+    <div class="hd-r">
+      <button class="icon-btn" id="muteBtn" onclick="SR.mute()" aria-label="সাউন্ড">
+        <svg id="icoOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+          <path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.2 6a8.6 8.6 0 0 1 0 12"/>
+        </svg>
+        <svg id="icoOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none">
+          <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+          <path d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+      </button>
+      <div class="livepill"><span class="ldot2"></span><b>LIVE 24/7</b></div>
+    </div>
+  </header>
+
+  <div class="livebar">
+    <span class="ldot"></span>
+    <span><b id="onlineVal">১,১৮৪</b> জন খেলছে</span>
+    <span class="lsep">•</span>
+    <span class="lmsg" id="liveMsg">রাজকীয় টেবিল খোলা — ঘুরিয়ে দেখুন</span>
+  </div>
+
+  <section class="zone">
+    <div class="reel" id="reel">
+      <div class="strip" id="strip"></div>
+      <div class="needle" id="needle"><span class="tri tp"></span><span class="tri bt"></span></div>
+      <div class="stamp" id="stamp"><div class="x" id="stX"></div><div class="t" id="stT"></div></div>
+    </div>
+    <div class="hist">
+      <span class="lbl">সাম্প্রতিক</span>
+      <div class="hist-row" id="histRow"></div>
+      <span class="round" id="roundEl">রাউন্ড #১</span>
+    </div>
+  </section>
+
+  <section class="console" id="console">
+    <div>
+      <span class="f-label">বাজি — লিখতে ট্যাপ</span>
+      <div class="step">
+        <button id="betMinus" onclick="SR.betMinus()" aria-label="বাজি কমান">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="bet-amt" id="betAmt" onclick="SR.padOpen()" aria-label="বাজি লিখুন">
+          <b id="betAmtV">৳১০০</b>
+          <svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>
+        </button>
+        <button id="betPlus" onclick="SR.betPlus()" aria-label="বাজি বাড়ান">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </div>
+    <div>
+      <span class="f-label">দ্রুত বাজি</span>
+      <div class="chips">
+        <button class="chip" onclick="SR.chip('10')">১০</button>
+        <button class="chip" onclick="SR.chip('100')">১০০</button>
+        <button class="chip" onclick="SR.chip('500')">৫০০</button>
+        <button class="chip" onclick="SR.chip('half')">১/২</button>
+        <button class="chip" onclick="SR.chip('dbl')">২×</button>
+        <button class="chip" onclick="SR.chip('max')">সর্বোচ্চ</button>
+      </div>
+    </div>
+    <button class="spin-btn" id="spinBtn" onclick="SR.spin()" aria-label="স্পিন করুন">
+      <span class="sb-orbit"></span>
+      <span class="sb-mid"></span>
+      <span class="sb-core">
+        <svg id="spinIco" viewBox="0 0 64 64"><use href="#crown"/></svg>
+        <span id="spinLbl">ঘুরান</span>
+      </span>
+    </button>
+    <div class="msg" id="msg"></div>
+  </section>
+</div>
+
+<div class="overlay" id="keyO">
+  <div class="pad" role="dialog">
+    <div class="pad-cap">
+      <svg class="pc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7.2 16 12l-4 4.8L8 12Z" fill="currentColor" stroke="none"/>
+      </svg>
+      বাজির পরিমাণ
+    </div>
+    <div class="pad-disp" id="padDisp">
+      <span class="tk">৳</span><span class="v" id="padVal">১০০</span><span class="caret"></span>
+    </div>
+    <div class="pad-hint" id="padHint">সর্বনিম্ন ৳১ · √ সেট · × মুছুন/বন্ধ</div>
+    <div class="pad-grid">
+      <button onclick="SR.padKey('1')">1</button><button onclick="SR.padKey('2')">2</button>
+      <button onclick="SR.padKey('3')">3</button><button onclick="SR.padKey('4')">4</button>
+      <button onclick="SR.padKey('5')">5</button><button onclick="SR.padKey('6')">6</button>
+      <button onclick="SR.padKey('7')">7</button><button onclick="SR.padKey('8')">8</button>
+      <button class="op" onclick="SR.padKey('bs')">×</button>
+      <button onclick="SR.padKey('9')">9</button><button onclick="SR.padKey('0')">0</button>
+      <button class="ok" onclick="SR.padKey('ok')">√</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+  const firebaseConfig = {
+  apiKey: "AIzaSyDhbQlpzwb6CVKz4sETxa_4Kcdfk18xHo0",
+  authDomain: "m80bet.firebaseapp.com",
+  databaseURL: "https://m80bet-default-rtdb.firebaseio.com",
+  projectId: "m80bet",
+  storageBucket: "m80bet.firebasestorage.app",
+  messagingSenderId: "236087695197",
+  appId: "1:236087695197:web:9a1840d76c32e6097a3ab4",
+  measurementId: "G-7WLTBZSFKX"
+};
+============================================================ */
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+function el(id){return document.getElementById(id);}
+var bnD=function(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});};
+function groupIN(n){var s=String(n);if(s.length<=3)return s;
+  return s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+s.slice(-3);}
+function fmtMoney(n){return '৳'+bnD(groupIN(Math.round(n)));}
+function fmtMul(m){return '×'+bnD(String(Math.round(m*10)/10));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function rnd(a,b){return a+Math.random()*(b-a);}
+
+/* ---------- firebase (সম্পূর্ণ গার্ডেড) ---------- */
+var db=null,USER_KEY=null;
+try{
+  USER_KEY=localStorage.getItem('bd71_user');
+}catch(e){USER_KEY=null;}
+try{
+  if(window.firebase&&firebase.initializeApp){
+    firebase.initializeApp({apiKey:"AIzaSyBEFwdKjupYRpewsR66wH1fI51FPJ8--cQ",authDomain:"bd-win-71-club.firebaseapp.com",databaseURL:"https://bd-win-71-club-default-rtdb.firebaseio.com",projectId:"bd-win-71-club",storageBucket:"bd-win-71-club.firebasestorage.app",messagingSenderId:"500487733570",appId:"1:500487733570:web:f8ca28ef26b8de240dc8db"});
+    db=firebase.database();
+  }
+}catch(e){db=null;}
+
+var balance=0,balanceLoaded=false,myName='আপনি';
+if(db&&USER_KEY){
+  try{
+    db.ref('users/'+USER_KEY+'/balance').on('value',function(s){
+      balance=parseFloat(s.val())||0;balanceLoaded=true;});
+    db.ref('users/'+USER_KEY+'/username').once('value',function(s){if(s.val())myName=s.val();});
+  }catch(e){}
+}else{
+  try{parent.postMessage({type:'bd71_get_balance'},'*');}catch(e){}
+}
+window.addEventListener('message',function(e){var d=e.data;
+  if(d&&d.type==='bd71_balance'){balance=parseFloat(d.balance)||0;balanceLoaded=true;}});
+
+function tryDeduct(amount,cb){
+  if(!db||!USER_KEY){cb(false);return;}
+  if(!balanceLoaded){cb(false);return;}
+  var done=false;
+  var finish=function(ok){if(!done){done=true;cb(ok);}};
+  try{
+    db.ref('users/'+USER_KEY+'/balance').transaction(function(v){
+      v=parseFloat(v)||0;
+      if(v<amount)return;
+      return v-amount;
+    },function(err,ok){
+      if(ok){try{recordTx('Spin Bet',amount,'Spin Royale bet ৳'+amount);}catch(e){}finish(true);}
+      else finish(false);
+    });
+    setTimeout(function(){finish(false);},8000);
+  }catch(e){finish(false);}
+}
+function creditBalance(amount){
+  if(!db||!USER_KEY)return;
+  try{db.ref('users/'+USER_KEY+'/balance').transaction(function(v){return (parseFloat(v)||0)+amount;});}catch(e){}
+}
+function recordTx(type,amount,note){
+  if(!db||!USER_KEY)return;
+  try{db.ref('users/'+USER_KEY+'/transactions').push({
+    type:type,amount:amount,method:'Spin Royale',status:'accepted',
+    note:note||'',date:new Date().toLocaleString(),timestamp:Date.now()});}catch(e){}
+}
+
+/* ---------- টিয়ার + ২০% হাউস এজ ---------- */
+var TIERS=[
+  {m:0,cap:'মিস'},{m:1.2,cap:'ক্ষুদ্র'},{m:1.5,cap:'ছোট'},{m:2,cap:'ভালো'},
+  {m:3,cap:'দারুণ'},{m:5,cap:'বড়'},{m:10,cap:'মেগা'},{m:50,cap:'জ্যাকপট'}];
+var NORMAL_W=[[0,56],[1,19],[2,12.5],[3,8],[4,3.2],[5,0.9],[6,0.3],[7,0.1]];
+function decideTier(){
+  var r=Math.random()*100,a=0;
+  for(var i=0;i<NORMAL_W.length;i++){a+=NORMAL_W[i][1];if(r<a)return NORMAL_W[i][0];}
+  return 0;
+}
+
+/* ---------- স্টেট ---------- */
+var MINBET=1,bet=100,padOpen=false,draft='',roundNo=0,spinBusy=false;
+var S=(function(){try{var d=JSON.parse(localStorage.getItem('spinRoyale71'));
+  if(d)return{mute:!!d.mute,hist:Array.isArray(d.hist)?d.hist:[]};}catch(e){}
+  return{mute:false,hist:[]};})();
+var save=function(){try{localStorage.setItem('spinRoyale71',JSON.stringify(S));}catch(e){}};
+
+/* ---------- রিল ---------- */
+var stripEl,reelEl,needleEl,segW=112,offset=0,segs=[];
+var mode='idle',last=0,holdUntil=0,lastIdx=-1,lastTickAt=0,lastKickAt=0;
+var spin={t0:0,dur:0,from:0,to:0,tier:0,bet:0,st0:0,drama:false,heart:false};
+function viewW(){var w=reelEl?reelEl.clientWidth:300;return w>40?w:300;}
+function centerIdx(off){return Math.floor((off+viewW()/2)/segW);}
+function makeSeg(t){var e=document.createElement('div');e.className='seg t'+t;
+  e.innerHTML='<span class="mul">'+fmtMul(TIERS[t].m)+'</span><span class="cap">'+TIERS[t].cap+'</span>';
+  stripEl.appendChild(e);return e;}
+function ensure(n){while(segs.length<n)addSeg((Math.random()*100)<56?0:Math.floor(Math.random()*6)+1);}
+function addSeg(t){segs.push({tier:t,el:makeSeg(t)});}
+function setSeg(i,t){var s=segs[i];if(!s)return;s.tier=t;s.el.className='seg t'+t;
+  s.el.innerHTML='<span class="mul">'+fmtMul(TIERS[t].m)+'</span><span class="cap">'+TIERS[t].cap+'</span>';}
+function prune(){var k=0;
+  while(k<segs.length-40&&(k+1)*segW<offset-viewW()-260)k++;
+  if(k>0){for(var i=0;i<k;i++)segs[i].el.remove();segs.splice(0,k);
+    offset-=k*segW;spin.from-=k*segW;spin.to-=k*segW;lastIdx-=k;}}
+function kick(sp){
+  try{
+    if(typeof needleEl.animate!=='function')return;
+    var r=Math.min(10,2+sp/900);
+    needleEl.animate([{transform:'rotate(0)'},{transform:'rotate('+(-r)+'deg)'},{transform:'rotate(0)'}],
+      {duration:130,easing:'ease-out'});
+  }catch(e){}
+}
+function ticks(prev,now,dt){
+  try{
+    var idx=centerIdx(offset);
+    if(idx!==lastIdx){var sp=Math.abs(offset-prev)/Math.max(dt,.001);
+      if(now-lastTickAt>42){sTick(sp);lastTickAt=now;}
+      if(now-lastKickAt>70){kick(sp);lastKickAt=now;}
+      lastIdx=idx;}
+  }catch(e){}
+}
+function loop(now){
+  var dt=Math.min(.05,(now-last)/1000);last=now;
+  try{
+    var prev=offset;
+    if(mode==='idle'){offset+=30*dt;ensure(Math.ceil((offset+viewW())/segW)+5);prune();}
+    else if(mode==='spin'){
+      var p=Math.min(1,(now-spin.t0)/spin.dur);
+      offset=spin.from+(spin.to-spin.from)*(1-Math.pow(1-p,4));
+      if(!isFinite(offset))offset=spin.to;
+      ticks(prev,now,dt);
+      var sp=Math.abs(offset-prev)/Math.max(dt,.001);
+      if(stripEl)stripEl.classList.toggle('fast',sp>1300);
+      if(reelEl)reelEl.classList.toggle('spinning',p>.04&&p<.9);
+      if(!spin.heart&&p>.66&&(spin.drama||TIERS[spin.tier].m>=5)){
+        spin.heart=true;document.body.classList.add('vig');sHeart();}
+      if(p>=1){mode='settle';spin.st0=now;if(stripEl)stripEl.classList.remove('fast');}
+    }
+    else if(mode==='settle'){
+      var st=(now-spin.st0)/1000;
+      offset=spin.to+6*Math.exp(-7*st)*Math.sin(26*st);
+      ticks(prev,now,dt);
+      if(st>.55){offset=spin.to;finishSpin();}
+    }
+    else if(mode==='hold'&&now>holdUntil)mode='idle';
+    if(stripEl)stripEl.style.transform='translate('+(-offset)+'px,-50%)';
+  }catch(e){}
+  updateFx(dt);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- ফলাফল UI ---------- */
+var stamp,stX,stT,stampT=null;
+function showStamp(tier,win,big,jack,drama){
+  var t=TIERS[tier];
+  stX.textContent=fmtMul(t.m);
+  stT.textContent=jack?'জ্যাকপট! '+fmtMoney(win):big?'বড় জয়! '+fmtMoney(win)
+    :win>0?'আপনি জিতেছেন '+fmtMoney(win)
+    :(drama?'একদম কাছে ছিল! পরেরটায়…':'পরের স্পিনে ভাগ্য দেখুন');
+  stamp.className='stamp show'+(win===0?' bad':(big?' big':''));
+  clearTimeout(stampT);stampT=setTimeout(hideStamp,jack?3400:2400);}
+function hideStamp(){if(!stamp||!stamp.classList.contains('show'))return;
+  stamp.classList.remove('show');stamp.classList.add('hide');
+  setTimeout(function(){stamp.classList.remove('hide');},240);}
+function needlePos(){var r=needleEl.getBoundingClientRect();
+  return{x:r.left,y:r.top+r.height/2};}
+
+/* ---------- স্পিন ---------- */
+var spinBtn,spinLbl,spinIco,consoleEl,msgEl,betAmtEl,betAmtV;
+var msgT=null,watchdog=null;
+function lockConsole(on){
+  if(consoleEl)consoleEl.classList.toggle('lock',on);
+  if(spinBtn){spinBtn.disabled=on;spinBtn.classList.toggle('busy',on);}
+}
+function showMsg(t){
+  if(!msgEl)return;
+  msgEl.textContent=t;msgEl.classList.add('show');
+  clearTimeout(msgT);msgT=setTimeout(function(){msgEl.classList.remove('show');},3000);
+}
+function startSpin(){
+  try{
+    if(spinBusy||mode==='spin'||mode==='settle'||padOpen)return;
+    hideStamp();
+    if(!USER_KEY){showMsg('অ্যাপে লগইন করে আসুন!');return;}
+    if(!db){showMsg('সংযোগ সমস্যা — ইন্টারনেট চেক করে পেজ রিলোড করুন');return;}
+    if(!balanceLoaded){showMsg('ব্যালেন্স লোড হচ্ছে… আবার চাপুন');return;}
+    if(bet<MINBET){showMsg('সর্বনিম্ন বাজি ৳১');shakeBet();return;}
+    if(bet>balance){showMsg('ব্যালেন্স অপর্যাপ্ত — অ্যাপে ডিপোজিট করুন');shakeBet();return;}
+  }catch(e){}
+  spinBusy=true;lockConsole(true);
+  if(spinLbl)spinLbl.textContent='যাচাই…';
+  tryDeduct(bet,function(ok){
+    if(!ok){
+      spinBusy=false;lockConsole(false);
+      if(spinLbl)spinLbl.textContent='ঘুরান';
+      showMsg('ব্যালেন্স অপর্যাপ্ত বা সংযোগ সমস্যা');
+      return;
+    }
+    try{
+      spin.bet=bet;
+      var tier=decideTier();spin.tier=tier;
+      spin.drama=(tier===0&&Math.random()<.34);spin.heart=false;
+      var cur=centerIdx(offset);
+      var wIdx=cur+50+Math.floor(Math.random()*15);
+      ensure(wIdx+8);
+      setSeg(wIdx,tier);
+      if(spin.drama)setSeg(wIdx+1,6);
+      spin.from=offset;
+      spin.to=wIdx*segW+segW/2-viewW()/2+(Math.random()*.6-.3)*segW;
+      if(!isFinite(spin.to))spin.to=wIdx*segW;
+      spin.dur=5600+Math.random()*1200+((spin.drama||TIERS[tier].m>=5)?2100:0);
+      spin.t0=performance.now();
+      lastIdx=cur;mode='spin';
+      if(spinLbl)spinLbl.textContent='ঘুরছে…';
+      sStart();
+      /* ওয়াচডগ: আটকে গেলে অটো রিকভারি */
+      clearTimeout(watchdog);
+      watchdog=setTimeout(function(){
+        if(spinBusy||mode==='spin'||mode==='settle'){
+          spinBusy=false;lockConsole(false);
+          if(spinLbl)spinLbl.textContent='ঘুরান';
+          mode='idle';
+        }
+      },spin.dur+9000);
+    }catch(e){
+      spinBusy=false;lockConsole(false);
+      if(spinLbl)spinLbl.textContent='ঘুরান';
+    }
+  });
+}
+function finishSpin(){
+  try{
+    document.body.classList.remove('vig');
+    var t=TIERS[spin.tier],win=Math.round(spin.bet*t.m);
+    if(win>0){
+      creditBalance(win);
+      recordTx('Spin Win',win,'Spin Royale @ ×'+t.m);
+      livePush('<b>'+myName+'</b> '+fmtMul(t.m)+' জিতেছেন '+fmtMoney(win)+'!');
+    }else{
+      recordTx('Spin Loss',spin.bet,'Spin Royale miss');
+    }
+    S.hist.unshift(spin.tier);if(S.hist.length>12)S.hist.pop();save();
+    renderHist();
+    if(win>0){
+      var big=t.m>=5,jack=t.m>=50;
+      showStamp(spin.tier,win,big,jack);
+      var p=needlePos();
+      burst(p.x,p.y,jack?180:(big?100:36),jack?1.7:(big?1.25:1));
+      if(jack)setTimeout(function(){var q=needlePos();burst(q.x,q.y,120,1.8);},260);
+      reelEl.classList.remove('jolt');void reelEl.offsetWidth;reelEl.classList.add('jolt');
+      sWin(t.m);
+    }else{
+      showStamp(spin.tier,0,false,false,spin.drama);
+      reelEl.classList.remove('flash');void reelEl.offsetWidth;reelEl.classList.add('flash');
+      sLose();
+    }
+  }catch(e){}
+  spinBusy=false;lockConsole(false);
+  if(spinLbl)spinLbl.textContent='ঘুরান';
+  clearTimeout(watchdog);
+  mode='hold';holdUntil=performance.now()+1400;
+  roundNo++;roundEl.textContent='রাউন্ড #'+bnD(roundNo);
+}
+
+/* ---------- বাজি ---------- */
+var betAmtV,betAmtEl;
+function renderBet(){if(betAmtV)betAmtV.textContent=fmtMoney(bet);}
+function stepFor(b){return b<10?1:(b<=100?10:(b<=1000?50:(b<=5000?250:500)));}
+function setBet(v){bet=Math.max(MINBET,Math.min(Math.floor(v),9999999));renderBet();}
+function shakeBet(){if(!betAmtEl)return;
+  betAmtEl.classList.remove('shake');void betAmtEl.offsetWidth;betAmtEl.classList.add('shake');}
+function betMinus(){if(spinBusy)return;sClick();setBet(Math.max(MINBET,bet-stepFor(bet)));}
+function betPlus(){if(spinBusy)return;sClick();setBet(bet+stepFor(bet));}
+function chip(k){
+  if(spinBusy)return;sClick();
+  if(k==='half')setBet(Math.max(MINBET,Math.floor(bet/2)));
+  else if(k==='dbl')setBet(bet*2||MINBET);
+  else if(k==='max')setBet(Math.max(MINBET,Math.floor(balance)));
+  else setBet(parseInt(k,10)||MINBET);
+}
+
+/* ---------- কিবোর্ড ---------- */
+var padVal,padHint,padDisp,keyO;
+var MAXLEN=7,draft='';
+function padOpenFn(){
+  if(spinBusy)return;
+  draft=String(bet);
+  setHint('সর্বনিম্ন ৳১ · √ সেট · × মুছুন/বন্ধ',false);
+  renderPad();
+  if(keyO)keyO.classList.add('show');
+  padOpen=true;sClick();
+}
+function closePad(){if(keyO)keyO.classList.remove('show');padOpen=false;}
+function setHint(t,err){if(padHint){padHint.textContent=t;padHint.classList.toggle('err',!!err);}}
+function renderPad(){if(padVal)padVal.textContent=bnD(groupIN(parseInt(draft||'0',10)));}
+function popVal(){if(!padVal)return;padVal.classList.remove('pop');void padVal.offsetWidth;padVal.classList.add('pop');}
+function padShake(){if(!padDisp)return;padDisp.classList.remove('shake');void padDisp.offsetWidth;padDisp.classList.add('shake');}
+function padKey(k){
+  if(k==='bs'){
+    if(!draft){closePad();return;}
+    draft=draft.slice(0,-1);sBs();popVal();renderPad();
+    setHint('সর্বনিম্ন ৳১ · √ সেট · × মুছুন/বন্ধ',false);return;}
+  if(k==='ok'){confirmPad();return;}
+  if(draft.length>=MAXLEN){padShake();return;}
+  if(draft==='0')draft='';
+  draft+=k;sPadKey(parseInt(k,10)||0);popVal();renderPad();
+  setHint('সর্বনিম্ন ৳১ · √ সেট · × মুছুন/বন্ধ',false);}
+function confirmPad(){
+  var n=parseInt(draft||'0',10);
+  if(!n||n<MINBET){padShake();setHint('সর্বনিম্ন বাজি ৳১ — আবার লিখুন',true);sErr();return;}
+  setBet(n);sOk();closePad();showMsg('বাজি সেট হয়েছে '+fmtMoney(n));}
+
+/* ---------- FX ---------- */
+var fx,fxc,parts=[];
+function fxResize(){fx.width=innerWidth;fx.height=innerHeight;}
+function burst(x,y,n,pw){for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,sp=rnd(120,420)*pw;
+  parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-120,g:900,r:rnd(2,4.5),l:rnd(.6,1.3),t:0,
+    c:pick(['#d4af37','#f4e5a1','#fff8dc','#e8c860','#10b981'])});}}
+function updateFx(dt){if(!fx)return;
+  if(!parts.length){fxc.clearRect(0,0,fx.width,fx.height);return;}
+  fxc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(function(p){return p.t<p.l;});
+  for(var i=0;i<parts.length;i++){var p=parts[i];
+    p.t+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    fxc.globalAlpha=Math.max(0,1-p.t/p.l);fxc.fillStyle=p.c;
+    fxc.beginPath();fxc.arc(p.x,p.y,p.r,0,7);fxc.fill();}
+  fxc.globalAlpha=1;}
+
+/* ---------- সাউন্ড ---------- */
+var AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,type,g,when){if(S.mute)return;try{var c=ac();if(!c)return;var t=c.currentTime+(when||0);
+  var o=c.createOscillator(),gn=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+  gn.gain.setValueAtTime(g||.08,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(gn).connect(c.destination);o.start(t);o.stop(t+d);}catch(e){}}
+function sStart(){tone(180,.5,'triangle',.12);tone(90,.7,'sine',.14);}
+function sTick(sp){var c=ac();if(!c||S.mute)return;
+  try{var o=c.createOscillator(),g=c.createGain();o.type='square';
+    o.frequency.value=900+Math.min(900,sp*.35);
+    g.gain.setValueAtTime(.035,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.04);
+    o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.05);}catch(e){}}
+function sWin(m){[660,880,1100].forEach(function(f,i){tone(f,.3,'sine',.12,i*.09);});
+  if(m>=10){tone(1320,.4,'sine',.12,.28);tone(1760,.5,'sine',.1,.38);}}
+function sLose(){tone(220,.25,'sawtooth',.06);tone(150,.35,'sawtooth',.05,.08);}
+function sHeart(){tone(60,.5,'sine',.2);setTimeout(function(){tone(55,.6,'sine',.22);},300);}
+function sClick(){tone(700,.05,'square',.04);}
+function sPadKey(n){tone(500+n*40,.06,'square',.05);}
+function sBs(){tone(300,.08,'square',.05);}
+function sOk(){tone(880,.12,'sine',.1);tone(1320,.16,'sine',.1,.08);}
+function sErr(){tone(200,.2,'square',.06);}
+function mute(){
+  S.mute=!S.mute;save();
+  var on=el('icoOn'),off=el('icoOff');
+  if(on)on.style.display=S.mute?'none':'';
+  if(off)off.style.display=S.mute?'':'none';
+  if(!S.mute)sClick();
+}
+
+/* ---------- লাইভ বার ---------- */
+var liveMsg,onlineVal,online=1100+Math.floor(Math.random()*300);
+function renderOnline(){if(onlineVal)onlineVal.textContent=bnD(groupIN(online));}
+function livePush(html){if(!liveMsg)return;
+  liveMsg.classList.add('fade');
+  setTimeout(function(){liveMsg.innerHTML=html;liveMsg.classList.remove('fade');},300);}
+
+/* ---------- হিস্ট ---------- */
+var histRow,roundEl;
+function renderHist(){if(histRow)histRow.innerHTML=S.hist.map(function(t){
+  return '<span class="pill t'+t+'">'+fmtMul(TIERS[t].m)+'</span>';}).join('');}
+
+/* ---------- এক্সপোজ + ইনিট (প্রতিটা স্টেপ আলাদা গার্ড) ---------- */
+window.SR={
+  spin:startSpin, betMinus:betMinus, betPlus:betPlus, chip:chip,
+  padOpen:padOpenFn, padKey:padKey, mute:mute
+};
+function init(){
+  try{stripEl=el('strip');reelEl=el('reel');needleEl=el('needle');}catch(e){}
+  try{spinBtn=el('spinBtn');spinLbl=el('spinLbl');spinIco=el('spinIco');
+    consoleEl=el('console');msgEl=el('msg');betAmtEl=el('betAmt');betAmtV=el('betAmtV');}catch(e){}
+  try{stamp=el('stamp');stX=el('stX');stT=el('stT');}catch(e){}
+  try{fx=el('fx');fxc=fx.getContext('2d');fxResize();addEventListener('resize',fxResize);}catch(e){}
+  try{keyO=el('keyO');padVal=el('padVal');padHint=el('padHint');padDisp=el('padDisp');}catch(e){}
+  try{muteBtn;renderMute();}catch(e){}
+  try{liveMsg=el('liveMsg');onlineVal=el('onlineVal');renderOnline();}catch(e){}
+  try{histRow=el('histRow');roundEl=el('roundEl');renderHist();}catch(e){}
+  try{renderBet();}catch(e){}
+  try{measure();}catch(e){}
+  try{
+    document.addEventListener('pointerdown',function(){ac();},{once:true});
+    setInterval(function(){online+=Math.floor(Math.random()*21)-10;renderOnline();},3000);
+    setInterval(function(){
+      var n=pick(['রাজা','কুমার','নবাব','সুলতান','শের','বিজয়'])+'***'+Math.floor(Math.random()*90+10);
+      var t=pick([1.2,1.5,2,3,5,10]);
+      livePush('<b>'+n+'</b> '+fmtMul(t)+' জিতেছেন!');},4200);
+  }catch(e){}
+  try{requestAnimationFrame(function(t){last=t;requestAnimationFrame(loop);});}catch(e){}
+}
+function renderMute(){
+  var on=el('icoOn'),off=el('icoOff');
+  if(on)on.style.display=S.mute?'none':'';
+  if(off)off.style.display=S.mute?'':'none';
+}
+/* ✅ ব্যালেন্স ফলব্যাক: ৮ সেকেন্ডেও লোড না হলে খালি অবস্থা ধরে নাও —
+   তাহলে স্পিনে অন্তত "ব্যালেন্স অপর্যাপ্ত" মেসেজ দেখাবে */
+setTimeout(function(){if(!balanceLoaded){balanceLoaded=true;balance=0;}},8000);
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',init);
+}else init();
+})();
+</script>
+</body>
+</html>
+
+
+#https://i.ibb.co/p6Zm48tr/c1439336aa.jpg

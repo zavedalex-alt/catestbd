@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Aviator — BD WIN 71 CLUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;font-family:'Roboto','Segoe UI',Arial,sans-serif}
+body{background:#050506;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;background:#0e0e10;min-height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.hidden{display:none!important}
+
+header{position:relative;height:58px;background:#151517;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid #232326}
+.logo{font-family:'Lobster','Brush Script MT',cursive;color:#e8274a;font-size:32px;transform:rotate(-3deg);text-shadow:0 2px 8px rgba(232,39,74,.35)}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:66px;height:30px;background:#0f173c;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.notch span{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #fff}
+.livechip{margin-left:auto;display:flex;align-items:center;gap:7px;background:#1a1a1e;border:1px solid #2e2e33;border-radius:99px;padding:6px 14px}
+.livechip i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:blk 1.4s infinite}
+.livechip b{color:#d9d9d9;font-size:12px;font-weight:800;letter-spacing:2px}
+@keyframes blk{50%{opacity:.3}}
+.balchip{margin-left:auto;position:relative;display:flex;align-items:center;gap:8px;background:linear-gradient(145deg,#1d1d22,#141417);border:1px solid #34343b;border-radius:99px;padding:5px 14px 5px 6px;transition:border-color .3s,box-shadow .3s}
+.balchip .bi{width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#ffe27a,#f0a500);color:#3b2a00;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
+.balchip .bt{display:flex;flex-direction:column;line-height:1.05}
+.balchip small{color:#8d8d96;font-size:9px;font-weight:700;letter-spacing:1.4px}
+.balchip b{color:#fff;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;min-width:62px}
+.balchip .lv{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:blk 1.4s infinite}
+.balchip.up{border-color:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.45)}
+.balchip.up b{color:#4ade80}
+.balchip.down{border-color:#ef4444;box-shadow:0 0 14px rgba(239,68,68,.4)}
+.balchip.down b{color:#f87171}
+.baldelta{position:absolute;right:10px;top:100%;margin-top:2px;font-size:13px;font-weight:900;pointer-events:none;opacity:0;z-index:20}
+.baldelta.up{color:#4ade80}.baldelta.down{color:#f87171}
+.baldelta.go{animation:dfloat 1.4s ease-out forwards}
+@keyframes dfloat{0%{opacity:0;transform:translateY(-6px)}15%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+
+
+.histrow{display:flex;align-items:center;padding:9px 8px 7px;gap:8px}
+.hist{display:flex;gap:15px;overflow:hidden;flex:1;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.hv{font-size:17px;font-weight:700;white-space:nowrap}
+.hv.b{color:#35a9f6}.hv.p{color:#9c4bf2}.hv.m{color:#e14fd2}
+.hv.new{animation:hslide .5s cubic-bezier(.18,.89,.32,1.28)}
+@keyframes hslide{from{transform:translateX(-34px) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.ldots{display:inline-flex;gap:5px;align-items:center;height:20px}
+.ldots i{width:7px;height:7px;border-radius:50%;background:#e8274a;animation:dbnc 1s infinite}
+.ldots i:nth-child(2){animation-delay:.18s}
+.ldots i:nth-child(3){animation-delay:.36s}
+@keyframes dbnc{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-7px);opacity:1}}
+.dots{min-width:34px;height:34px;border-radius:50%;background:#26262a;color:#ccc;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+.stage{margin:0 8px;height:242px;background:#0a0a0c;border-radius:12px;position:relative;overflow:hidden}
+.rays{position:absolute;inset:-55%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0deg 7deg,rgba(255,255,255,0) 7deg 16deg);animation:spin 70s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{position:absolute;left:50%;top:37%;width:330px;height:210px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(35,110,255,.5),rgba(35,110,255,0));opacity:0;transition:opacity .6s;pointer-events:none}
+.stage.fly .glow{opacity:1}
+.csvg{position:absolute;inset:0;width:100%;height:100%}
+.mult{position:absolute;top:23%;width:100%;text-align:center;font-size:62px;font-weight:900;color:#fff;text-shadow:0 0 26px rgba(255,255,255,.45)}
+.flew{position:absolute;top:12%;width:100%;text-align:center;color:#fff;z-index:4}
+.flew .f1{font-size:22px;font-weight:600}
+.flew .f2{font-size:74px;font-weight:900;color:#e51d2e;line-height:1.2}
+
+.ad{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:20px}
+.partners{display:flex;align-items:center;gap:10px}
+.ufc{font-size:37px;font-weight:900;font-style:italic;color:#e51d2e;letter-spacing:-2px;transform:skewX(-6deg)}
+.vline{width:2px;height:42px;background:#6a6a6a;transform:skewX(-18deg)}
+.avlogo{font-family:'Lobster',cursive;color:#e51d2e;font-size:28px;transform:rotate(-4deg)}
+.off{color:#fff;font-weight:800;font-size:16px;letter-spacing:4px;margin-top:2px}
+.load{width:62%;height:5px;background:#3c3c40;border-radius:3px;margin-top:13px;overflow:hidden}
+#loadfill{display:block;height:100%;width:0;background:#e51d2e}
+.spribe{margin-top:13px;border:2px solid #74b544;border-radius:14px;background:linear-gradient(#2b2d1e,#1e2015);padding:7px 28px 9px;text-align:center;box-shadow:0 0 16px rgba(116,181,68,.28)}
+.sball{width:32px;height:32px;margin:0 auto;border-radius:50%;background:#171712;background-image:radial-gradient(circle,#fff 1.1px,transparent 1.4px);background-size:5px 5px;background-position:center;box-shadow:inset -7px -7px 12px rgba(0,0,0,.75)}
+.sname{color:#fff;font-size:23px;font-weight:800;letter-spacing:2px;margin-top:3px}
+.ogame{display:inline-block;margin-top:5px;border:2px solid #5da23c;border-radius:8px;padding:2px 10px;color:#7ec850;font-weight:600;font-size:14px}
+.ogame b{display:inline-flex;width:15px;height:15px;background:#2fae37;border-radius:50%;color:#fff;font-size:10px;align-items:center;justify-content:center;margin-left:4px}
+.since{color:#9aa288;font-size:11px;margin-top:4px}
+
+.plane{position:absolute;left:0;top:0;width:120px;z-index:6;will-change:transform;pointer-events:none;filter:drop-shadow(0 8px 16px rgba(232,39,74,.5))}
+.plane img{width:100%;height:auto;display:block;mix-blend-mode:screen}
+.plane.off{transition:transform .55s cubic-bezier(.5,0,1,1),opacity .55s;opacity:0}
+
+.cd{position:absolute;right:12px;top:12px;background:rgba(24,24,28,.88);border:1px solid #3a3a40;border-radius:12px;padding:6px 12px;z-index:7;display:flex;flex-direction:column;align-items:center;line-height:1;backdrop-filter:blur(6px)}
+.cd small{color:#9a9a9e;font-size:10px;letter-spacing:1.5px;font-weight:600;margin-bottom:3px}
+.cd b{color:#ffcc3d;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.cd.urgent b{color:#ff5a4a;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+
+.av{display:inline-block;width:28px;height:28px;border-radius:50%;border:2px solid #26262a;flex-shrink:0}
+.a1{background:radial-gradient(circle at 35% 30%,#ffbe63,#c96a10 72%)}
+.a2{background:radial-gradient(circle at 35% 30%,#9aa1a8,#43474d 72%)}
+.a3{background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)}
+.toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#1d7a12;border:1px solid #63e04a;color:#fff;padding:8px 16px;border-radius:10px;font-weight:700;font-size:14px;opacity:0;transition:.3s;z-index:20;white-space:nowrap}
+.toast.err{background:#8f1414;border-color:#ff7d6e}
+
+.panel{background:linear-gradient(160deg,#232327,#1a1a1e);border:1px solid #2e2e33;border-radius:16px;margin:10px 10px 0;padding:13px;display:flex;gap:13px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04)}
+.p1{margin-top:12px}
+.p2{margin-top:10px}
+.left{width:47%;display:flex;flex-direction:column}
+.step{display:flex;align-items:center;justify-content:space-between}
+.cir{width:38px;height:38px;border-radius:50%;background:#2b2b30;border:1px solid #3a3a40;color:#d9d9d9;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+.cir:active{background:#3a3a40;transform:scale(.94)}
+.amt{flex:1;text-align:center;font-size:21px;font-weight:800;color:#fff;background:#0f0f12;border:1px solid #2b2b30;border-radius:10px;padding:8px 0;margin:0 7px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.quick button{height:35px;border:1px solid #3a3a40;border-radius:9px;background:#2b2b30;color:#e8e8e8;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.quick button:active{background:#3a3a40;transform:scale(.96)}
+.act{flex:1;border:2px solid transparent;border-radius:16px;color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.25;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);transition:.12s}
+.act .l1{font-size:24px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.act .l2{font-size:19px;font-weight:700}
+.act .wait{font-size:12px;font-weight:600;color:#ffe3e0}
+.act.bet{background:linear-gradient(#3fd41b,#1e9c07);border-color:#8fe37c}
+.act.can{background:linear-gradient(#ee3527,#c81818);border-color:#ff8f83}
+.act.cash{background:linear-gradient(#f2a021,#e0820c);border-color:#ffd289}
+.act:active{filter:brightness(1.08);transform:scale(.97)}
+
+.allbets{margin:10px;background:linear-gradient(160deg,#232327,#1a1a1e);border:1px solid #2e2e33;border-radius:16px;padding:11px 11px 9px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.tabs{display:flex;gap:4px}
+.tab{flex:1;text-align:center;padding:8px 0;border-radius:20px;color:#a9a9ad;font-size:15px;font-weight:600}
+.tab.on{background:#34343a;color:#fff}
+.brow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 2px}
+.bl{display:flex;align-items:center}
+.bl .av{width:30px;height:30px;margin-left:-8px}
+.bl .av:first-child{margin-left:0}
+.bl em{font-style:normal;color:#9a9a9e;font-size:14px;margin-left:16px}
+.br{text-align:right}
+.br b{display:block;color:#fff;font-size:20px}
+.br small{color:#87878c;font-size:12px}
+.bprog{height:4px;background:#26262a;border-radius:2px;margin-top:9px;overflow:hidden}
+#bprogfill{display:block;height:100%;width:0;background:#35c114;transition:width .8s}
+.blist{margin-top:8px;max-height:200px;overflow-y:auto}
+.brow2{display:flex;justify-content:space-between;align-items:center;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.045)}
+.brow2 .bl2{display:flex;align-items:center;gap:9px}
+.brow2 .nm{color:#cfcfd4;font-size:13px;font-weight:600}
+.brow2 .am{color:#87878c;font-size:12px;font-weight:700;margin-left:4px}
+.brow2 .rt{text-align:right;font-size:13px;font-weight:800;color:#6b6b70}
+.brow2.cashed .rt{color:#35c114}
+.brow2.lost .rt{color:#ff5a4a}
+.brow2.me{background:rgba(255,204,61,.08);border-radius:9px}
+.brow2.me .nm{color:#ffcc3d;font-weight:800}
+.mul-tag{font-size:11px;color:#35a9f6;font-weight:800;margin-right:7px}
+</style>
+</head>
+<body>
+<div id="app">
+
+ <header>
+   <div class="logo">Aviator</div>
+   <div class="notch"><span></span></div>
+   <div class="balchip" id="balChip"><span class="bi">৳</span><span class="bt"><small>BALANCE</small><b id="balAmt">0.00</b></span><i class="lv" title="Live"></i><span class="baldelta" id="balDelta"></span></div>
+ </header>
+
+ <div class="histrow">
+   <div class="hist" id="hist"><span class="hv ldots" id="dotsSlot"><i></i><i></i><i></i></span></div>
+   <div class="dots">⋯</div>
+ </div>
+
+ <div class="stage" id="stage">
+   <div class="rays"></div>
+   <div class="glow"></div>
+
+   <svg class="csvg">
+     <path id="cfill" fill="rgba(225,29,46,.62)"/>
+     <path id="cline" fill="none" stroke="#ff2d43" stroke-width="3"/>
+   </svg>
+
+   <div class="mult hidden" id="mult">1.00x</div>
+
+   <div class="flew hidden" id="flew">
+     <div class="f1">FLEW AWAY!</div>
+     <div class="f2" id="flewM">1.00x</div>
+   </div>
+
+   <div class="cd hidden" id="cd">
+     <small>NEXT ROUND IN</small>
+     <b id="cdNum">5</b>
+   </div>
+
+   <div class="ad" id="ad">
+     <div class="partners">
+       <span class="ufc">UFC</span><i class="vline"></i><span class="avlogo">Aviator</span>
+     </div>
+     <div class="off">OFFICIAL PARTNERS</div>
+     <div class="load"><i id="loadfill"></i></div>
+     <div class="spribe">
+       <div class="sball"></div>
+       <div class="sname">SPRIBE</div>
+       <div class="ogame">Official Game <b>✓</b></div>
+       <div class="since">Since 2019</div>
+     </div>
+   </div>
+
+   <div class="plane hidden" id="plane">
+     <img id="planeImg" alt="plane" src="https://iili.io/nqw3btf.gif">
+   </div>
+
+   <div class="toast" id="toast"></div>
+ </div>
+
+ <div class="panel p1" id="pan0"></div>
+ <div class="panel p2" id="pan1"></div>
+
+ <div class="allbets">
+   <div class="tabs"><span class="tab on">All Bets</span><span class="tab">Previous</span><span class="tab">Top</span></div>
+   <div class="brow">
+     <div class="bl">
+       <span class="av a1"></span><span class="av a2"></span><span class="av a3"></span>
+       <em id="betsCnt">0/0 Bets</em>
+     </div>
+     <div class="br"><b id="win">0.00</b><small>Total win BDT</small></div>
+   </div>
+   <div class="bprog"><i id="bprogfill"></i></div>
+   <div class="blist" id="blist"></div>
+ </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ===== Firebase Realtime Database ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDwgBDdKU9h-oofQe0V9bd4MhGOMIpDbe4",
+  authDomain: "badolvai-44307.firebaseapp.com",
+  databaseURL: "https://badolvai-44307-default-rtdb.firebaseio.com",
+  projectId: "badolvai-44307",
+  storageBucket: "badolvai-44307.firebasestorage.app",
+  messagingSenderId: "630452808",
+  appId: "1:630452808:web:dea019637db0ca90aade7d",
+  measurementId: "G-RQCBSY5NM0"
+};
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+</script>
+
+<script>
+const db = firebase.database();
+
+/* ===== সার্ভার টাইম সিঙ্ক ===== */
+let serverOffset = 0;
+db.ref('.info/serverTimeOffset').on('value', s => serverOffset = s.val() || 0);
+const nowMs = () => Date.now() + serverOffset;
+
+/* =========================================================
+   💰 রিয়েল ব্যালেন্স (ডিসপ্লে নেই — শুধু লেনদেন)
+========================================================= */
+const $=s=>document.querySelector(s);
+let USER_KEY = null;
+try { USER_KEY = localStorage.getItem('brm80_user') || localStorage.getItem('bd71_user'); } catch(e){}
+let balance = 0, balanceLoaded = false, sessionWin = 0, lastCashMult = 0;
+
+const balRef = USER_KEY ? db.ref('users/'+USER_KEY+'/balance') : null;
+let shownBal = 0, balAnim = null, balPending = 0, flashT = null, deltaT = null;
+const fmtBal = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* সংখ্যা স্মুথভাবে বদলায় + সবুজ/লাল ফ্ল্যাশ + ভেসে ওঠা +/− */
+function renderBal(target, dir, delta){
+  const el = document.getElementById('balAmt'), chip = document.getElementById('balChip');
+  if(!el) return;
+  const from = shownBal, to = target, t0 = performance.now(), dur = 450;
+  if(balAnim) cancelAnimationFrame(balAnim);
+  (function step(t){
+    const k = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-k,3);
+    shownBal = from + (to-from)*e;
+    el.textContent = fmtBal(shownBal);
+    if(k<1) balAnim = requestAnimationFrame(step); else { shownBal = to; el.textContent = fmtBal(to); }
+  })(t0);
+  if(dir){
+    chip.classList.remove('up','down'); void chip.offsetWidth; chip.classList.add(dir);
+    clearTimeout(flashT); flashT = setTimeout(()=>chip.classList.remove('up','down'), 1200);
+    if(delta){
+      const d = document.getElementById('balDelta');
+      d.className = 'baldelta '+dir; d.textContent = (dir==='up'?'+':'−')+fmtBal(Math.abs(delta)); void d.offsetWidth; d.classList.add('go');
+    }
+  }
+}
+if(!USER_KEY){ const e=document.getElementById('balAmt'); if(e) e.textContent='Login'; }
+
+/* লাইভ ব্যালেন্স — অন্য কোথাও (ডিপোজিট, অন্য গেম) বদলালেও নিজে থেকে আপডেট */
+if(balRef){
+  balRef.on('value', s=>{
+    const v = parseFloat(s.val()) || 0, first = !balanceLoaded;
+    const diff = v - balance;
+    balance = v; balanceLoaded = true;
+    if(balPending > 0) return;                    // আমার নিজের বেট/ক্যাশআউট চলছে — শেষে ঠিক হবে
+    if(first) renderBal(v);
+    else if(Math.abs(diff) > 0.004) renderBal(v, diff>0?'up':'down', diff);
+  });
+}
+/* ব্যালেন্স যোগ/বিয়োগ — রিফ্রেশ ছাড়াই সাথে সাথে স্ক্রিনে কাটে/যোগ হয় */
+function adjustBalance(delta, onDone){
+  balPending++;
+  renderBal(Math.max(0, balance + delta), delta>0?'up':'down', delta);   // সাথে সাথে দেখাও
+  balRef.transaction(v=>{
+    v = parseFloat(v)||0;
+    if(delta < 0 && v < -delta) return;
+    return +(v + delta).toFixed(2);
+  }, (err, ok, snap)=>{
+    balPending--;
+    if(ok && snap){ balance = parseFloat(snap.val())||0; if(balPending===0) renderBal(balance); }
+    else if(balPending===0){ renderBal(balance); }                 // ব্যর্থ — আগের অবস্থায় ফেরত
+    if(onDone) onDone(!!ok);
+  });
+}
+function tryDeduct(amount, cb){
+  if(!USER_KEY){ cb(false); return; }
+  adjustBalance(-amount, ok=>{ if(ok) recordTx('Aviator Bet', amount, 'Aviator bet placed'); cb(ok); });
+}
+function tryAdd(amount, note){
+  if(!USER_KEY) return;
+  adjustBalance(amount, ok=>{ if(ok) recordTx('Aviator Win', amount, note); });
+}
+function recordTx(type, amount, note){
+  if(!USER_KEY) return;
+  db.ref('users/'+USER_KEY+'/transactions').push({
+    type:type, amount:amount, method:'Aviator', status:'accepted',
+    note:note||'', date:new Date().toLocaleString(), timestamp:Date.now()
+  });
+}
+
+/* =========================================================
+   🎯 ক্র্যাশ পয়েন্ট জেনারেটর (হাউস এজ)
+========================================================= */
+const HOUSE_EDGE = 0.25;
+let roundCount = 0, currentMood = 'normal';
+function updateMood(){
+  roundCount++;
+  if(roundCount % 25 === 0){
+    const r = Math.random();
+    if(r < 0.3) currentMood = 'player_friendly';
+    else if(r < 0.6) currentMood = 'admin_friendly';
+    else currentMood = 'normal';
+  }
+}
+function generateCrashPoint(){
+  updateMood();
+  let edge = HOUSE_EDGE;
+  if(currentMood === 'player_friendly') edge = 0.18;
+  else if(currentMood === 'admin_friendly') edge = 0.32;
+  else edge = 0.22 + Math.random()*0.08;
+  if(Math.random() < edge*0.2) return 1.00;
+  const r = Math.random();
+  if(r < 0.40) return 1.01 + Math.random()*0.49;
+  if(r < 0.55) return 1.5 + Math.random()*0.5;
+  if(r < 0.67) return 2.0 + Math.random()*1.0;
+  if(r < 0.77) return 3.0 + Math.random()*2.0;
+  if(r < 0.85) return 5.0 + Math.random()*5.0;
+  if(r < 0.91) return 10.0 + Math.random()*10.0;
+  if(r < 0.96) return 20.0 + Math.random()*30.0;
+  if(r < 0.99) return 50.0 + Math.random()*50.0;
+  return 100.0 + Math.random()*100.0;
+}
+
+/* =========================================================
+   🔄 ২৪ ঘন্টা রাউন্ড ইঞ্জিন
+========================================================= */
+const WAIT = 6000, GROW = 0.11, FLEW_MS = 2600;
+let cur = null, curPhase = '', curRoundId = null;
+let creating = false, advancing = false;
+
+function tryCreateRound(){
+  if(creating || cur) return;
+  creating = true;
+  db.ref('aviator_current').transaction(c => {
+    if(c === null) return { roundId: Date.now(), startAt: nowMs() + 1500, crash: generateCrashPoint() };
+    return;
+  }, ()=>{ creating = false; });
+}
+function tryAdvance(r){
+  if(advancing) return;
+  advancing = true;
+  const newStart = nowMs() + FLEW_MS;
+  db.ref('aviator_current').transaction(c => {
+    if(c && c.roundId === r.roundId){
+      return { roundId: c.roundId + 1, startAt: newStart, crash: generateCrashPoint() };
+    }
+    return;
+  }, ()=>{ advancing = false; });
+}
+function tryWriteHistory(r){
+  db.ref('aviator_history/' + r.roundId).transaction(v => (v === null) ? { m: r.crash, ts: Date.now() } : undefined);
+}
+db.ref('aviator_current').on('value', s=>{
+  const v = s.val();
+  if(v){ cur = v; } else { cur = null; tryCreateRound(); }
+});
+
+/* ===== হিস্ট্রি ===== */
+const hist = $('#hist'), dotsSlot = $('#dotsSlot');
+let lastHistMax = 0, histSeeded = false;
+db.ref('aviator_history').limitToLast(40).on('value', s=>{
+  const arr = [];
+  s.forEach(c=>{ const v=c.val(); if(v&&v.m) arr.push({ id:parseInt(c.key), m:v.m }); });
+  arr.sort((a,b)=>a.id-b.id);
+  const maxId = arr.length ? arr[arr.length-1].id : 0;
+  let html = dotsSlot.outerHTML;
+  arr.slice(-25).reverse().forEach(it=>{
+    const cls = it.m<2?'b':it.m<10?'p':'m';
+    const nw = (it.id > lastHistMax && histSeeded) ? ' new' : '';
+    html += '<span class="hv '+cls+nw+'">'+it.m.toFixed(2)+'x</span>';
+  });
+  hist.innerHTML = html;
+  lastHistMax = Math.max(lastHistMax, maxId);
+  histSeeded = true;
+});
+db.ref('aviator_history').once('value', s=>{
+  const n = s.numChildren();
+  if(n > 300){
+    let del = n - 200; const rm = {};
+    s.forEach(c=>{ if(del-- > 0) rm[c.key] = null; });
+    db.ref('aviator_history').update(rm).catch(()=>{});
+  }
+});
+
+/* =========================================================
+   🎭 ফেক ইউজার ইঞ্জিন
+========================================================= */
+const NAMES = ['Rakib','Sadman','Tanvir','Mehedi','Sakib','Rohan','Nayeem','Jubayer','Arif','Hasan','Imran','Rifat','Shakil','Nahid','Sumon','Rasel','Alamin','Tonmoy','Fahim','Rana','Prince','Sohag','Rony','Ripon','Jisan','Naim','Omar','Emon','Sajid','Tamim','Nasir','Piyash','Sagor','Rubel','Shanto','Bijoy','Nirob','Asif','Joy','Polash'];
+const AMTS = [50,100,100,100,200,200,200,500,500,500,1000,1000,2000,2000,5000,10000];
+function maskName(n){ return n.charAt(0) + '***' + n.charAt(n.length-1); }
+function randomTarget(){
+  const r = Math.random();
+  if(r < 0.30) return 1.1 + Math.random()*0.4;
+  if(r < 0.55) return 1.5 + Math.random()*0.7;
+  if(r < 0.75) return 2.2 + Math.random()*1.3;
+  if(r < 0.88) return 3.5 + Math.random()*3.5;
+  if(r < 0.96) return 7 + Math.random()*8;
+  return 15 + Math.random()*30;
+}
+let fakes = [], fakePlaced = 0, fakeWin = 0, myBets = [];
+
+function initFakeRound(){
+  fakes = []; fakePlaced = 0; fakeWin = 0; myBets = [];
+  const total = 180 + Math.floor(Math.random()*170);
+  for(let i=0;i<total;i++){
+    if(Math.random() < 0.08) continue;
+    fakes.push({
+      nm: maskName(NAMES[Math.floor(Math.random()*NAMES.length)]),
+      av: 1 + Math.floor(Math.random()*3),
+      amt: AMTS[Math.floor(Math.random()*AMTS.length)],
+      tgt: randomTarget(),
+      delay: 200 + Math.random()*(WAIT-1200),
+      placed:false, cashed:false, win:0
+    });
+  }
+  renderBets();
+}
+function settleFakes(){
+  fakes.forEach(f=>{ if(f.placed && !f.cashed){ f.cashed = true; f.lost = true; } });
+  myBets.forEach(b=>{ if(b.st==='in'){ b.st='lose'; } });
+  renderBets();
+}
+function tickFakes(t, mult, phase){
+  if(phase === 'wait'){
+    fakes.forEach(f=>{ if(!f.placed && t >= f.delay){ f.placed = true; fakePlaced++; } });
+  } else if(phase === 'fly'){
+    fakes.forEach(f=>{
+      if(f.placed && !f.cashed && mult >= f.tgt){
+        f.cashed = true; f.win = f.amt * f.tgt; fakeWin += f.win;
+      }
+    });
+  }
+}
+
+/* ===== বেট লিস্ট রেন্ডার ===== */
+const fmt = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderBets(){
+  const list = $('#blist');
+  let rows = '';
+  myBets.forEach(b=>{
+    if(b.st === 'in') rows += '<div class="brow2 me"><div class="bl2"><span class="av a3"></span><span class="nm">YOU</span><span class="am">৳'+fmt(b.amt)+'</span></div><div class="rt">—</div></div>';
+    else if(b.st === 'win') rows += '<div class="brow2 me cashed"><div class="bl2"><span class="av a3"></span><span class="nm">YOU</span><span class="am">৳'+fmt(b.amt)+'</span></div><div class="rt"><span class="mul-tag">'+b.mult.toFixed(2)+'x</span>+৳'+fmt(b.win)+'</div></div>';
+    else if(b.st === 'lose') rows += '<div class="brow2 me lost"><div class="bl2"><span class="av a3"></span><span class="nm">YOU</span><span class="am">৳'+fmt(b.amt)+'</span></div><div class="rt">Lost</div></div>';
+  });
+  const shown = fakes.filter(f=>f.placed).slice(-16).reverse();
+  shown.forEach(f=>{
+    if(f.cashed && f.win > 0) rows += '<div class="brow2 cashed"><div class="bl2"><span class="av a'+f.av+'"></span><span class="nm">'+f.nm+'</span><span class="am">৳'+fmt(f.amt)+'</span></div><div class="rt"><span class="mul-tag">'+f.tgt.toFixed(2)+'x</span>+৳'+fmt(f.win)+'</div></div>';
+    else if(f.cashed && f.lost) rows += '<div class="brow2 lost"><div class="bl2"><span class="av a'+f.av+'"></span><span class="nm">'+f.nm+'</span><span class="am">৳'+fmt(f.amt)+'</span></div><div class="rt">Lost</div></div>';
+    else rows += '<div class="brow2"><div class="bl2"><span class="av a'+f.av+'"></span><span class="nm">'+f.nm+'</span><span class="am">৳'+fmt(f.amt)+'</span></div><div class="rt">—</div></div>';
+  });
+  if(!rows) rows = '<div style="text-align:center;color:#55555a;font-size:12px;font-weight:700;padding:18px 0;">Waiting for bets...</div>';
+  list.innerHTML = rows;
+  const myIn = myBets.filter(b=>b.st==='in').length;
+  const tot = fakes.length + myIn;
+  const plc = fakePlaced + myIn;
+  $('#betsCnt').textContent = plc + '/' + tot + ' Bets';
+  $('#win').textContent = fmt(fakeWin + sessionWin);
+  $('#bprogfill').style.width = (tot ? (plc/tot*100) : 0) + '%';
+}
+setInterval(()=>{ if(curPhase==='wait'||curPhase==='fly'||curPhase==='crash') renderBets(); }, 600);
+
+/* =========================================================
+   🎮 DOM
+========================================================= */
+const stage=$('#stage'),multEl=$('#mult'),flew=$('#flew'),flewM=$('#flewM'),
+ad=$('#ad'),plane=$('#plane'),loadfill=$('#loadfill'),
+cfill=$('#cfill'),cline=$('#cline'),toastEl=$('#toast'),
+cdBox=$('#cd'),cdNum=$('#cdNum');
+
+let tt;
+function toast(m,e){
+  toastEl.textContent=m; toastEl.className='toast'+(e?' err':''); toastEl.style.opacity=1;
+  clearTimeout(tt); tt=setTimeout(()=>toastEl.style.opacity=0,2200);
+}
+
+/* ===== বেট প্যানেল ===== */
+const panels=[];
+function mkPanel(mount){
+  mount.innerHTML=`
+  <div class="left">
+   <div class="step">
+    <button class="cir dec">−</button><div class="amt">10.00</div><button class="cir inc">+</button>
+   </div>
+   <div class="quick">
+    <button data-v="100">100</button><button data-v="200">200</button>
+    <button data-v="500">500</button><button data-v="10000">10,000</button>
+   </div>
+  </div>
+  <button class="act bet"><span class="l1">Bet</span><span class="l2">10.00 BDT</span></button>`;
+  const p={amt:10,bet:0,st:'idle',amtEl:mount.querySelector('.amt'),btn:mount.querySelector('.act')};
+  mount.querySelector('.dec').onclick=()=>{p.amt=Math.max(10,p.amt-10);paint(p)};
+  mount.querySelector('.inc').onclick=()=>{p.amt=Math.min(100000,p.amt+10);paint(p)};
+  mount.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{p.amt=+b.dataset.v;paint(p)});
+  p.btn.onclick=()=>act(p);
+  panels.push(p);paint(p);
+}
+function paint(p){
+  p.amtEl.textContent=fmt(p.amt);
+  const b=p.btn;
+  b.classList.remove('bet','can','cash');
+  if(p.st==='idle'){b.classList.add('bet');b.innerHTML='<span class="l1">Bet</span><span class="l2">'+fmt(p.amt)+' BDT</span>';}
+  else if(p.st==='placed'){b.classList.add('can');b.innerHTML='<span class="l1">Cancel</span>';}
+  else if(p.st==='queued'){b.classList.add('can');b.innerHTML='<span class="l1">Cancel</span><span class="wait">Waiting for next round</span>';}
+  else{b.classList.add('cash');b.innerHTML='<span class="l1">Cash Out</span><span class="l2">'+(p.bet*mult).toFixed(2)+' BDT</span>';}
+}
+function act(p){
+  if(p.st==='idle'){
+    if(!USER_KEY){ toast('অ্যাপে লগইন করে আসুন!',1); return; }
+    if(!balanceLoaded){ toast('Balance loading...',1); return; }
+    if(balance < p.amt){ toast('Insufficient balance!',1); return; }
+    tryDeduct(p.amt, ok=>{
+      if(!ok){ toast('Insufficient balance!',1); return; }
+      p.bet=p.amt;
+      p.st=(curPhase==='fly'||curPhase==='crash')?'queued':'placed';
+      myBets.push({amt:p.amt, st:'in'});
+      renderBets();
+      paint(p);
+    });
+  } else if(p.st==='placed'||p.st==='queued'){
+    const refund=p.bet;
+    if(USER_KEY) adjustBalance(refund);
+    p.bet=0; p.st='idle'; paint(p);
+    toast('Bet cancelled — refunded!');
+  } else if(p.st==='active'){
+    const w=+(p.bet*mult).toFixed(2);
+    lastCashMult=mult;
+    const mb=myBets.find(b=>b.st==='in');
+    if(mb){ mb.st='win'; mb.mult=mult; mb.win=w; }
+    sessionWin+=w;
+    tryAdd(w, 'Aviator cashout @ '+mult.toFixed(2)+'x');
+    p.bet=0; p.st='idle';
+    toast('You have cashed out '+fmt(w)+' BDT!');
+    renderBets();
+    paint(p);
+  }
+}
+mkPanel($('#pan0')); mkPanel($('#pan1'));
+
+/* =========================================================
+   ⚙️ ফেজ মেশিন
+========================================================= */
+function enterPhase(p){
+  if(curPhase === p) return;
+  curPhase = p;
+  if(p === 'wait'){
+    stage.classList.remove('fly');
+    ad.classList.remove('hidden'); flew.classList.add('hidden');
+    multEl.classList.add('hidden'); plane.classList.add('hidden');
+    cdBox.classList.remove('hidden','urgent');
+    cfill.style.display=''; cline.style.display='';
+    loadfill.style.width='0%';
+    panels.forEach(pn=>{ if(pn.st==='queued') pn.st='placed'; paint(pn); });
+  }
+  if(p === 'fly'){
+    ad.classList.add('hidden'); flew.classList.add('hidden'); cdBox.classList.add('hidden');
+    multEl.classList.remove('hidden');
+    plane.classList.remove('hidden','off');
+    plane.style.transform='';
+    stage.classList.add('fly');
+    panels.forEach(pn=>{ if(pn.st==='placed') pn.st='active'; paint(pn); });
+  }
+  if(p === 'crash'){
+    stage.classList.remove('fly');
+    multEl.classList.add('hidden');
+    flew.classList.remove('hidden');
+    flewM.textContent = cur.crash.toFixed(2)+'x';
+    cfill.style.display='none'; cline.style.display='none';
+    plane.classList.add('off');
+    const pw = plane.offsetWidth || 120;
+    plane.style.transform = 'translate('+(stage.clientWidth - pw)+'px,'+(-stage.clientHeight*0.7)+'px) rotate(18deg)';
+    panels.forEach(pn=>{
+      if(pn.st === 'active'){
+        const mb = myBets.find(b=>b.st==='in');
+        if(mb) mb.st='lose';
+        recordTx('Aviator Loss', pn.bet, 'Aviator crashed @ '+cur.crash.toFixed(2)+'x');
+        pn.st='idle'; pn.bet=0; paint(pn);
+      }
+    });
+    settleFakes(); renderBets();
+    tryWriteHistory(cur);
+    tryAdvance(cur);
+  }
+}
+
+function layout(ft){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  const planeW = plane.offsetWidth || 120, planeH = plane.offsetHeight || 60;
+  const pr = Math.min(1, ft/5500);
+  const maxX = w - planeW - 10;
+  let x = 6 + (maxX - 6) * pr;
+  const maxY = planeH + 10, minY = h - planeH - 10;
+  let y = h*0.80 - (h*0.58)*pr + Math.sin(ft/260)*5;
+  y = Math.max(maxY, Math.min(minY, y));
+  x = Math.max(0, Math.min(maxX, x));
+  plane.style.transform = 'translate('+x+'px,'+(y-planeH/2)+'px) rotate('+(-4-8*pr)+'deg)';
+  const d='M0 '+h+' Q '+x*0.5+' '+h+' '+x+' '+y;
+  cline.setAttribute('d',d);
+  cfill.setAttribute('d',d+' L '+x+' '+h+' Z');
+}
+
+let mult = 1;
+function loop(){
+  requestAnimationFrame(loop);
+  if(!cur){ tryCreateRound(); return; }
+  if(curRoundId !== cur.roundId){ curRoundId = cur.roundId; initFakeRound(); }
+  const t = nowMs() - cur.startAt;
+
+  if(t < 0){
+    if(curPhase !== 'crash'){
+      enterPhase('pre');
+      ad.classList.remove('hidden');
+      cdBox.classList.remove('hidden','urgent');
+      cdNum.textContent = Math.max(1, Math.ceil(-t/1000));
+    }
+    return;
+  }
+  if(t < WAIT){
+    enterPhase('wait');
+    loadfill.style.width = Math.min(100, t/WAIT*100)+'%';
+    const remain = WAIT - t;
+    const r = Math.ceil(remain/1000);
+    cdNum.textContent = Math.min(5, r);
+    cdBox.classList.toggle('urgent', r <= 3);
+    tickFakes(t, 0, 'wait');
+    return;
+  }
+  const ft = t - WAIT;
+  mult = Math.exp(GROW * ft/1000);
+  if(mult >= cur.crash){
+    enterPhase('crash');
+  } else {
+    enterPhase('fly');
+    multEl.textContent = mult.toFixed(2)+'x';
+    panels.forEach(p=>{
+      if(p.st==='active'){
+        const e=p.btn.querySelector('.l2');
+        if(e) e.textContent=(p.bet*mult).toFixed(2)+' BDT';
+      }
+    });
+    tickFakes(t, mult, 'fly');
+    layout(ft);
+  }
+}
+
+tryCreateRound();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>WinGo Game - BD WIN 71 CLUB</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+body{font-family:'Inter',sans-serif;background:#0a192f;color:#333;max-width:480px;margin:0 auto;min-height:100vh;overflow-x:hidden;touch-action:manipulation}
+.hidden-el{display:none!important}
+.casino-gradient{background:#F3C326;color:#fff}
+.casino-dark-gradient{background:#fff;color:#333;border-bottom:1px solid #eee}
+.market-btn{background:transparent;border:none;border-radius:8px;padding:10px 4px;text-align:center;color:#94a3b8;font-weight:700;font-size:11px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.market-btn-active{background:#F3C326;color:#fff;box-shadow:0 4px 10px rgba(243,195,38,.3);transform:translateY(-2px)}
+.ball{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;position:relative;margin:0 auto;transition:transform .1s;cursor:pointer}
+.ball:active{transform:scale(.95)}.ball img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.btn-green-glossy{background:linear-gradient(180deg,#4ade80 0%,#16a34a 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 6px 15px rgba(22,163,74,.3);border:none;text-shadow:1px 1px 2px rgba(0,0,0,.4)}
+.btn-red-glossy{background:linear-gradient(180deg,#f87171 0%,#dc2626 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 6px 15px rgba(220,38,38,.3);border:none;text-shadow:1px 1px 2px rgba(0,0,0,.4)}
+.btn-violet-glossy{background:linear-gradient(180deg,#c084fc 0%,#9333ea 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 6px 15px rgba(147,51,234,.3);border:none;text-shadow:1px 1px 2px rgba(0,0,0,.4)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:2px}
+.dot-green{background:#22c55e}.dot-red{background:#ef4444}.dot-violet{background:#a855f7}
+.result-popup{animation:popUpScale .6s cubic-bezier(.18,.89,.32,1.28) forwards;transform:scale(.5);opacity:0;z-index:10000}
+@keyframes popUpScale{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.confetti{position:absolute;width:10px;height:10px;background:#F3C326;animation:fall 3s linear infinite;border-radius:50%}
+@keyframes fall{0%{transform:translateY(-100px) rotate(0deg);opacity:1}100%{transform:translateY(600px) rotate(720deg);opacity:0}}
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+@keyframes popInLock{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.countdown-digit-lock{animation:popInLock .3s cubic-bezier(.18,.89,.32,1.28) forwards}
+#gToast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1d7a12;border:1px solid #63e04a;color:#fff;padding:9px 18px;border-radius:10px;font-weight:700;font-size:13px;opacity:0;transition:.3s;z-index:20000;white-space:nowrap}
+#gToast.err{background:#8f1414;border-color:#ff7d6e}
+</style>
+</head>
+<body>
+
+<div id="gamePage" class="fixed inset-0 bg-gray-900 z-[100] overflow-y-auto max-w-[480px] mx-auto pb-10">
+<div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 pointer-events-none"></div>
+
+<div class="casino-dark-gradient p-3 flex justify-between items-center sticky top-0 z-30 shadow-[0_10px_20px_rgba(0,0,0,0.3)] border-b border-gray-200 text-gray-800">
+<div class="flex items-center gap-2">
+<i onclick="goBackApp()" class="fas fa-chevron-left p-2 cursor-pointer text-[#F3C326] text-lg hover:scale-110 transition"></i>
+<h2 class="font-black italic text-xl drop-shadow-sm text-[#F3C326]">BD WIN 71 CLUB</h2>
+</div>
+<div class="flex gap-4 items-center pr-2 text-xl text-[#F3C326]">
+<i id="soundToggleBtn" onclick="toggleSound()" class="fas fa-volume-up cursor-pointer hover:text-gray-800 transition hover:scale-110"></i>
+</div>
+</div>
+
+<div class="p-4 relative z-10">
+<div class="bg-white/90 backdrop-blur-md border border-white/20 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.2)] p-5 mb-4 text-center">
+<p class="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1 flex justify-center items-center gap-1"><i class="fas fa-wallet text-[#F3C326]"></i> Wallet Balance</p>
+<h2 class="text-3xl font-black text-gray-800 mb-4 drop-shadow-sm">৳ <span id="userBalance">0.00</span></h2>
+<div class="flex gap-3">
+<button onclick="goWallet('withdraw')" class="flex-1 bg-gray-200 text-gray-700 border border-gray-300 py-3 rounded-xl font-black text-sm uppercase tracking-wider hover:bg-gray-300 transition shadow-inner">Withdraw</button>
+<button onclick="goWallet('deposit')" class="flex-1 casino-gradient text-white py-3 rounded-xl font-black text-sm uppercase tracking-wider shadow-[0_4px_15px_rgba(243,195,38,0.4)] hover:scale-105 transition transform">Deposit</button>
+</div>
+</div>
+
+<div class="bg-white/90 backdrop-blur-sm rounded-xl shadow-inner border border-white/20 flex mb-4 p-1">
+<button onclick="switchMarket('30s')" id="market-btn-30s" class="flex-1 py-2 rounded-lg market-btn market-btn-active"><i class="far fa-clock text-lg mb-1"></i> WinGo 30s</button>
+<button onclick="switchMarket('1m')" id="market-btn-1m" class="flex-1 py-2 rounded-lg market-btn text-gray-500"><i class="far fa-clock text-lg mb-1"></i> WinGo 1M</button>
+<button onclick="switchMarket('3m')" id="market-btn-3m" class="flex-1 py-2 rounded-lg market-btn text-gray-500"><i class="far fa-clock text-lg mb-1"></i> WinGo 3M</button>
+<button onclick="switchMarket('5m')" id="market-btn-5m" class="flex-1 py-2 rounded-lg market-btn text-gray-500"><i class="far fa-clock text-lg mb-1"></i> WinGo 5M</button>
+</div>
+
+<div class="casino-gradient rounded-t-2xl p-5 flex justify-between shadow-[0_10px_25px_rgba(243,195,38,0.3)] text-white relative border-2 border-b-0 border-[#F3C326]/50 overflow-hidden">
+<div class="w-1/2 border-r border-white/20 pr-3 relative z-10">
+<div class="border border-white/50 text-white rounded-full px-2 py-0.5 text-[9px] inline-flex items-center gap-1 font-black mb-2 uppercase tracking-wider bg-white/20 shadow-sm"><i class="fas fa-book"></i> How to play</div>
+<p class="text-sm font-black mb-3 tracking-wide drop-shadow-sm" id="winGoTitleDisplay">WinGo 30s</p>
+<div class="flex gap-1" id="recentBallsMini"></div>
+</div>
+<div class="w-1/2 pl-3 text-right flex flex-col justify-center items-end relative z-10">
+<p class="text-[10px] font-black mb-2 uppercase tracking-widest text-white drop-shadow-sm">Time Remaining</p>
+<div class="flex gap-1 text-2xl font-black items-center mb-2 drop-shadow-md">
+<span class="bg-white text-[#F3C326] w-7 h-10 rounded-lg flex items-center justify-center shadow-sm border border-white" id="t-min-1">0</span>
+<span class="bg-white text-[#F3C326] w-7 h-10 rounded-lg flex items-center justify-center shadow-sm border border-white" id="t-min-2">0</span>
+<span class="text-white font-bold">:</span>
+<span class="bg-white text-[#F3C326] w-7 h-10 rounded-lg flex items-center justify-center shadow-sm border border-white" id="t-sec-1">0</span>
+<span class="bg-white text-[#F3C326] w-7 h-10 rounded-lg flex items-center justify-center shadow-sm border border-white" id="t-sec-2">0</span>
+</div>
+<p id="periodId" class="text-[11px] font-mono font-black text-white/90 drop-shadow-sm">...</p>
+</div>
+</div>
+
+<div class="bg-white/90 backdrop-blur-md rounded-b-2xl p-5 mb-4 shadow-[0_15px_30px_rgba(0,0,0,0.2)] border border-t-0 border-white/20 relative overflow-hidden">
+<div id="bettingLockOverlay" class="hidden-el absolute inset-0 bg-white/80 z-[100] flex items-center justify-center backdrop-blur-[3px]">
+<div class="flex gap-4">
+<div class="bg-[#F3C326] text-white text-8xl font-black rounded-2xl w-28 h-40 flex items-center justify-center shadow-[0_0_40px_rgba(243,195,38,0.6)] border-4 border-white countdown-digit-lock" id="countdown-digit-1">0</div>
+<div class="bg-[#F3C326] text-white text-8xl font-black rounded-2xl w-28 h-40 flex items-center justify-center shadow-[0_0_40px_rgba(243,195,38,0.6)] border-4 border-white countdown-digit-lock" id="countdown-digit-2">5</div>
+</div>
+</div>
+<div class="flex gap-3 mb-5">
+<button onclick="selectBet('Green')" class="flex-1 btn-green-glossy py-3.5 rounded-xl text-white font-black text-sm uppercase tracking-wider transition-transform active:scale-95">Green</button>
+<button onclick="selectBet('Violet')" class="flex-1 btn-violet-glossy py-3.5 rounded-xl text-white font-black text-sm uppercase tracking-wider transition-transform active:scale-95">Violet</button>
+<button onclick="selectBet('Red')" class="flex-1 btn-red-glossy py-3.5 rounded-xl text-white font-black text-sm uppercase tracking-wider transition-transform active:scale-95">Red</button>
+</div>
+<div class="bg-gray-100 rounded-2xl p-5 mb-5 border border-gray-200 shadow-inner">
+<div class="grid grid-cols-5 gap-y-5 gap-x-2">
+<button onclick="selectBet(0)" class="ball"><img src="https://iili.io/nql03mX.webp" alt="0"></button>
+<button onclick="selectBet(1)" class="ball"><img src="https://iili.io/nqlV0e2.webp" alt="1"></button>
+<button onclick="selectBet(2)" class="ball"><img src="https://iili.io/nqlWmuV.webp" alt="2"></button>
+<button onclick="selectBet(3)" class="ball"><img src="https://iili.io/nqlhVst.webp" alt="3"></button>
+<button onclick="selectBet(4)" class="ball"><img src="https://iili.io/nqljrjp.webp" alt="4"></button>
+<button onclick="selectBet(5)" class="ball"><img src="https://iili.io/nqlwVln.webp" alt="5"></button>
+<button onclick="selectBet(6)" class="ball"><img src="https://iili.io/nqlNkmv.webp" alt="6"></button>
+<button onclick="selectBet(7)" class="ball"><img src="https://iili.io/nqlOcGI.webp" alt="7"></button>
+<button onclick="selectBet(8)" class="ball"><img src="https://iili.io/nqlOytR.webp" alt="8"></button>
+<button onclick="selectBet(9)" class="ball"><img src="https://iili.io/nqle6Rs.webp" alt="9"></button>
+</div>
+</div>
+<div class="flex gap-2 overflow-x-auto no-scrollbar mb-5 pb-1 text-xs">
+<button onclick="randomPick()" class="px-4 py-2 border border-[#F3C326] text-[#F3C326] rounded-lg font-black uppercase tracking-wider bg-transparent hover:bg-[#F3C326]/10 transition">Random</button>
+<button onclick="setQuick(1)" class="px-3 py-2 bg-[#F3C326] text-white rounded-lg font-black shadow-md hover:scale-105 transition">X1</button>
+<button onclick="setQuick(5)" class="px-3 py-2 bg-gray-200 text-gray-600 rounded-lg font-bold border border-gray-300 hover:bg-gray-300 transition">X5</button>
+<button onclick="setQuick(10)" class="px-3 py-2 bg-gray-200 text-gray-600 rounded-lg font-bold border border-gray-300 hover:bg-gray-300 transition">X10</button>
+<button onclick="setQuick(20)" class="px-3 py-2 bg-gray-200 text-gray-600 rounded-lg font-bold border border-gray-300 hover:bg-gray-300 transition">X20</button>
+<button onclick="setQuick(50)" class="px-3 py-2 bg-gray-200 text-gray-600 rounded-lg font-bold border border-gray-300 hover:bg-gray-300 transition">X50</button>
+<button onclick="setQuick(100)" class="px-3 py-2 bg-gray-200 text-gray-600 rounded-lg font-bold border border-gray-300 hover:bg-gray-300 transition">X100</button>
+</div>
+<div class="flex gap-3">
+<button onclick="selectBet('Big')" class="flex-1 bg-gradient-to-r from-orange-400 to-orange-500 text-white py-3.5 rounded-l-full rounded-r-sm font-black text-sm shadow-[0_6px_15px_rgba(249,115,22,0.4)] uppercase tracking-widest active:scale-95 transition-transform border border-orange-300/30">Big</button>
+<button onclick="selectBet('Small')" class="flex-1 bg-gradient-to-r from-blue-400 to-blue-500 text-white py-3.5 rounded-r-full rounded-l-sm font-black text-sm shadow-[0_6px_15px_rgba(59,130,246,0.4)] uppercase tracking-widest active:scale-95 transition-transform border border-blue-300/30">Small</button>
+</div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.05)] border border-gray-100 overflow-hidden mt-6">
+<div class="flex text-center p-1.5 bg-gray-50 border-b border-gray-200">
+<button onclick="toggleGameTab('global')" id="tabGlobal" class="flex-1 py-3 bg-[#F3C326] text-white rounded-xl font-black text-xs uppercase tracking-wider shadow-sm transition">Game history</button>
+<button onclick="toggleGameTab('chart')" id="tabChart" class="flex-1 py-3 text-gray-500 bg-transparent font-bold text-xs uppercase tracking-wider transition hover:text-gray-800">Chart</button>
+<button onclick="toggleGameTab('personal')" id="tabPersonal" class="flex-1 py-3 text-gray-500 bg-transparent font-bold text-xs uppercase tracking-wider transition hover:text-gray-800">My history</button>
+</div>
+<div id="globalHistoryContainer">
+<div class="bg-gray-50 p-3 flex justify-between text-[10px] text-gray-500 font-black uppercase tracking-widest text-center border-b border-gray-200"><div class="w-2/5 text-left pl-2">Period</div><div class="w-1/5">Number</div><div class="w-1/5">Size</div><div class="w-1/5">Color</div></div>
+<div id="globalHistory" class="bg-white"></div>
+<div class="flex justify-center items-center gap-4 py-4 text-gray-500 bg-white border-t border-gray-100 shadow-inner" id="globalPagination"><button onclick="changePage(-1)" class="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition shadow-sm"><i class="fas fa-chevron-left"></i></button><span id="pageIndicator" class="text-sm font-black font-mono">1/50</span><button onclick="changePage(1)" class="w-10 h-10 rounded-lg bg-[#F3C326] text-white flex items-center justify-center shadow-md hover:scale-105 transition"><i class="fas fa-chevron-right"></i></button></div>
+</div>
+<div id="chartHistoryContainer" class="hidden-el">
+<div class="bg-white p-3 overflow-x-auto relative pb-6">
+<div id="chartStats" class="mb-4 text-[10px] text-gray-500 min-w-[320px]"></div>
+<div class="relative min-w-[320px] pb-4" id="chartDrawBox"><svg id="chartLineCanvas" class="absolute top-0 left-0 w-full h-full pointer-events-none z-10"></svg><div id="chartRows" class="relative z-20 space-y-2.5"></div></div>
+</div>
+<div class="flex justify-center items-center gap-4 py-4 text-gray-500 bg-white border-t border-gray-100 shadow-inner" id="chartPagination"><button onclick="changeChartPage(-1)" class="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition shadow-sm"><i class="fas fa-chevron-left"></i></button><span id="chartPageIndicator" class="text-sm font-black font-mono">1/50</span><button onclick="changeChartPage(1)" class="w-10 h-10 rounded-lg bg-[#F3C326] text-white flex items-center justify-center shadow-md hover:scale-105 transition"><i class="fas fa-chevron-right"></i></button></div>
+</div>
+<div id="personalHistoryContainer" class="hidden-el p-3">
+<div id="personalHistory"></div>
+<div class="flex justify-center items-center gap-4 py-4 text-gray-500 hidden-el" id="personalPagination"><button onclick="changePersonalPage(-1)" class="w-10 h-10 rounded-lg border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 transition shadow-sm"><i class="fas fa-chevron-left"></i></button><span id="personalPageIndicator" class="text-sm font-black font-mono">1/50</span><button onclick="changePersonalPage(1)" class="w-10 h-10 rounded-lg bg-[#F3C326] text-white flex items-center justify-center shadow-md hover:scale-105 transition"><i class="fas fa-chevron-right"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="betConfirmModal" class="hidden-el fixed inset-0 z-[1000] bg-black/70 flex items-end backdrop-blur-sm">
+<div class="bg-white w-full rounded-t-3xl p-6 shadow-[0_-10px_35px_rgba(0,0,0,0.5)] border-t border-[#F3C326]/30 transform transition-transform duration-300">
+<div class="text-center mb-6">
+<p id="betMarketNameDisplay" class="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-1">WinGo 30s</p>
+<h2 id="selectedType" class="text-4xl font-black text-gray-800 uppercase drop-shadow-sm">Red</h2>
+</div>
+<div class="bg-gray-50 p-5 rounded-2xl flex justify-between items-center mb-6 border border-gray-200 shadow-inner">
+<span class="text-[11px] font-black text-gray-500 uppercase tracking-widest">Your Balance</span>
+<span class="text-[#F3C326] font-black text-xl drop-shadow-sm">৳ <span id="modalBalance">0.00</span></span>
+</div>
+<div class="flex items-center justify-between mb-8">
+<span class="text-[11px] text-gray-700 font-black uppercase tracking-widest">Bet Amount</span>
+<div class="flex items-center gap-5">
+<button onclick="adjustBet(-1)" class="w-12 h-12 bg-gray-100 text-gray-600 rounded-full font-black text-xl hover:bg-gray-200 shadow-inner transition hover:scale-105">-</button>
+<input type="number" id="finalAmount" value="1" class="w-24 text-center bg-transparent border-b-2 border-[#F3C326] font-black text-3xl text-gray-800 outline-none">
+<button onclick="adjustBet(1)" class="w-12 h-12 bg-[#F3C326] text-white rounded-full font-black text-xl shadow-md transition hover:scale-105">+</button>
+</div>
+</div>
+<div class="flex gap-4">
+<button onclick="hideModal('betConfirmModal')" class="flex-1 py-4 bg-gray-100 rounded-xl font-black text-gray-500 hover:bg-gray-200 uppercase tracking-wider transition shadow-sm">Cancel</button>
+<button onclick="confirmBet()" class="flex-1 py-4 bg-[#F3C326] text-white rounded-xl font-black uppercase tracking-wider shadow-[0_6px_20px_rgba(243,195,38,0.4)] active:scale-95 transition-transform hover:scale-105">CONFIRM</button>
+</div>
+</div>
+</div>
+
+<!-- RESULT POPUP -->
+<div id="resultPopup" class="hidden-el fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-6 backdrop-blur-sm">
+<div class="result-popup w-full max-w-[320px] relative">
+<div id="confettiContainer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+<div id="winCard" class="hidden-el relative">
+<img src="https://iili.io/nBSKlvS.webp" class="w-full h-auto block" alt="win">
+<div class="absolute" style="top: 68%; left: 50%; transform: translate(-50%,-50%); width: 75%;">
+<p class="text-center text-[11px] font-black uppercase tracking-[0.25em] text-orange-500 mb-1">YOU WON</p>
+<h3 id="winAmount" class="text-center text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-500 drop-shadow-sm">৳0.00</h3>
+</div>
+<button onclick="closeResultPopup()" class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-8 py-2 rounded-full font-black uppercase tracking-widest shadow-lg hover:scale-105 transition transform active:scale-95 text-xs">CONTINUE</button>
+</div>
+<div id="lossCard" class="hidden-el relative">
+<img src="https://iili.io/nBSxmeR.webp" class="w-full h-auto block" alt="loss">
+<div class="absolute" style="top: 68%; left: 50%; transform: translate(-50%,-50%); width: 75%;">
+<p class="text-center text-[11px] font-black uppercase tracking-[0.25em] text-blue-500 mb-1">YOU LOST</p>
+<h3 id="lossAmount" class="text-center text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-blue-700 drop-shadow-sm">৳0.00</h3>
+</div>
+<button onclick="closeResultPopup()" class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-gradient-to-r from-blue-400 to-blue-600 text-white px-8 py-2 rounded-full font-black uppercase tracking-widest shadow-lg hover:scale-105 transition transform active:scale-95 text-xs">CONTINUE</button>
+</div>
+</div>
+</div>
+
+<div id="gToast"></div>
+<audio id="tickSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+/* ================= FIREBASE (আপনার ফ্রেন্ডের) ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDhbQlpzwb6CVKz4sETxa_4Kcdfk18xHo0",
+  authDomain: "m80bet.firebaseapp.com",
+  databaseURL: "https://m80bet-default-rtdb.firebaseio.com",
+  projectId: "m80bet",
+  storageBucket: "m80bet.firebasestorage.app",
+  messagingSenderId: "236087695197",
+  appId: "1:236087695197:web:9a1840d76c32e6097a3ab4",
+  measurementId: "G-7WLTBZSFKX"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* =========================================================
+   💰 রিয়েল অ্যাপ ব্যালেন্স কানেকশন
+========================================================= */
+let USER_KEY = null;
+try { USER_KEY = localStorage.getItem('bd71_user'); } catch(e){ USER_KEY = null; }
+let userBalance = 0, balanceLoaded = false;
+
+const fmt = n => parseFloat(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function paintBal(){
+  document.getElementById('userBalance').innerText = fmt(userBalance);
+  document.getElementById('modalBalance').innerText = fmt(userBalance);
+}
+if(USER_KEY){
+  db.ref('users/'+USER_KEY+'/balance').on('value', s=>{
+    userBalance = parseFloat(s.val())||0; balanceLoaded = true; paintBal();
+  });
+} else {
+  try{ parent.postMessage({type:'bd71_get_balance'},'*'); }catch(e){}
+}
+window.addEventListener('message', e=>{
+  const d = e.data;
+  if(d && d.type==='bd71_balance'){ userBalance = parseFloat(d.balance)||0; balanceLoaded = true; paintBal(); }
+});
+
+/* টাকা কাটা — transaction (নিরাপদ) */
+function tryDeduct(amount, cb){
+  if(!USER_KEY){ cb(false); return; }
+  db.ref('users/'+USER_KEY+'/balance').transaction(v=>{
+    v = parseFloat(v)||0;
+    if(v < amount) return;
+    return v - amount;
+  },(err,ok)=>{ if(ok) recordTx('Wingo Bet', amount, 'WinGo bet on '+currentBet.type+' ('+currentMarket+')'); cb(ok); });
+}
+/* টাকা যোগ */
+function tryAdd(amount, note){
+  if(!USER_KEY) return;
+  db.ref('users/'+USER_KEY+'/balance').transaction(v => (parseFloat(v)||0) + amount);
+  recordTx('Wingo Win', amount, note);
+}
+function recordTx(type, amount, note){
+  if(!USER_KEY) return;
+  db.ref('users/'+USER_KEY+'/transactions').push({
+    type:type, amount:amount, method:'WinGo '+currentMarket.toUpperCase(), status:'accepted',
+    note:note||'', date:new Date().toLocaleString(), timestamp:Date.now()
+  });
+}
+
+/* অ্যাপে ফেরত মেসেজ (ওয়ালেট খোলা / ব্যাক) */
+function goWallet(tab){ try{ parent.postMessage({type:'bd71_open_wallet', tab:tab},'*'); }catch(e){} }
+function goBackApp(){ try{ parent.postMessage({type:'bd71_close_game'},'*'); }catch(e){} }
+
+/* =========================================================
+   🔔 টোস্ট
+========================================================= */
+let gtt;
+function gToast(m,e){
+  const t=document.getElementById('gToast');
+  t.textContent=m; t.className=e?'err':''; t.style.opacity=1;
+  clearTimeout(gtt); gtt=setTimeout(()=>t.style.opacity=0,2200);
+}
+
+/* ================= গেম স্টেট ================= */
+const BALL_IMAGES = {
+0:'https://iili.io/nql03mX.webp',1:'https://iili.io/nqlV0e2.webp',
+2:'https://iili.io/nqlWmuV.webp',3:'https://iili.io/nqlhVst.webp',
+4:'https://iili.io/nqljrjp.webp',5:'https://iili.io/nqlwVln.webp',
+6:'https://iili.io/nqlNkmv.webp',7:'https://iili.io/nqlOcGI.webp',
+8:'https://iili.io/nqlOytR.webp',9:'https://iili.io/nqle6Rs.webp'
+};
+const marketConfigs = {'30s':{interval:30,prefix:'30'},'1m':{interval:60,prefix:'01'},'3m':{interval:180,prefix:'03'},'5m':{interval:300,prefix:'05'}};
+let currentMarket = '30s';
+let currentLivePeriods = {'30s':0,'1m':0,'3m':0,'5m':0};
+let currentBet = null, quickAmt = 1;
+let isSoundMuted = false;
+let gameTimerInterval = null;
+let historyData = [];
+let processedDisplayData = [];
+let globalCurrentPage = 1, chartCurrentPage = 1, personalHistoryCurrentPage = 1;
+const PAGE_SIZE = 10;
+let userBetHistory = [];
+let serverOffset = 0;
+db.ref('.info/serverTimeOffset').on('value', s => serverOffset = s.val()||0);
+
+/* =========================================================
+   🎯 হাউস এজ রেজাল্ট জেনারেটর
+   0 ও 5 (Violet) কম, বাকি সংখ্যা বেশি — অ্যাডমি লাভে থাকবে
+========================================================= */
+const NUM_WEIGHTS = [6,11,11,11,11,6,11,11,11,11]; /* মোট ১০০ */
+function genResult(){
+  let r = Math.random()*100, acc = 0;
+  for(let i=0;i<10;i++){ acc += NUM_WEIGHTS[i]; if(r < acc) return i; }
+  return 1;
+}
+/* রেজাল্ট Firebase-এ লেখা — first writer wins, সবাই একই রেজাল্ট দেখবে */
+function publishResult(marketKey, period){
+  db.ref('wingo_history/'+marketKey+'/'+period).transaction(cur=>{
+    if(cur !== null) return; /* আগেই আছে */
+    const num = genResult();
+    return { num:num, size:(num>=5?'Big':'Small'), ts: Date.now() };
+  });
+}
+
+/* ================= টাইমার ================= */
+function getNowMs(){ return Date.now() + serverOffset; }
+function bdParts(nowMs){
+  const bdTime = new Date(nowMs + 21600000);
+  const y = bdTime.getUTCFullYear();
+  const m = String(bdTime.getUTCMonth()+1).padStart(2,'0');
+  const d = String(bdTime.getUTCDate()).padStart(2,'0');
+  const totalSeconds = (bdTime.getUTCHours()*3600)+(bdTime.getUTCMinutes()*60)+bdTime.getUTCSeconds();
+  return { dateStr:`${y}${m}${d}`, totalSeconds };
+}
+function initTimer(){
+  if(gameTimerInterval) clearInterval(gameTimerInterval);
+  const tick = () => {
+    const { dateStr, totalSeconds } = bdParts(getNowMs());
+    Object.keys(marketConfigs).forEach(marketKey => {
+      const conf = marketConfigs[marketKey];
+      const periodIdx = Math.floor(totalSeconds/conf.interval)+1;
+      const periodId = `${dateStr}${conf.prefix}${String(periodIdx).padStart(4,'0')}`;
+      /* পিরিয়ড শেষ → আগের পিরিয়ডের রেজাল্ট Firebase-এ লেখো */
+      if(currentLivePeriods[marketKey] !== 0 && periodId !== currentLivePeriods[marketKey]){
+        publishResult(marketKey, currentLivePeriods[marketKey]);
+      }
+      currentLivePeriods[marketKey] = periodId;
+      if(marketKey === currentMarket){
+        document.getElementById('periodId').innerText = periodId;
+        const rem = conf.interval - (totalSeconds % conf.interval);
+        let minStr = Math.floor(rem/60).toString().padStart(2,'0');
+        let secStr = (rem%60).toString().padStart(2,'0');
+        document.getElementById('t-min-1').innerText = minStr[0];
+        document.getElementById('t-min-2').innerText = minStr[1];
+        document.getElementById('t-sec-1').innerText = secStr[0];
+        document.getElementById('t-sec-2').innerText = secStr[1];
+        if(rem <= 5 && rem > 0){
+          document.getElementById('bettingLockOverlay').classList.remove('hidden-el');
+          document.getElementById('countdown-digit-1').innerText = "0";
+          document.getElementById('countdown-digit-2').innerText = rem;
+          if(!isSoundMuted){ let audio = document.getElementById('tickSound'); audio.currentTime=0; audio.play().catch(e=>{}); }
+        } else if(rem === 0){
+          document.getElementById('bettingLockOverlay').classList.remove('hidden-el');
+          document.getElementById('countdown-digit-1').innerText = "0";
+          document.getElementById('countdown-digit-2').innerText = "0";
+        } else {
+          document.getElementById('bettingLockOverlay').classList.add('hidden-el');
+        }
+      }
+    });
+  };
+  tick();
+  gameTimerInterval = setInterval(tick, 1000);
+}
+
+/* ================= Firebase হিস্ট্রি ================= */
+let histRef = null;
+function fetchHistory(){
+  if(histRef) histRef.off();
+  histRef = db.ref('wingo_history/'+currentMarket).limitToLast(50);
+  histRef.on('value', s=>{
+    historyData = [];
+    s.forEach(c=>{ const v=c.val(); if(v) historyData.push({period:c.key, num:v.num, size:v.size}); });
+    historyData.sort((a,b)=> String(b.period).localeCompare(String(a.period)));
+    checkPendingBetsAgainstHistory();
+    updateDisplayData();
+  });
+}
+/* পুরাতন হিস্ট্রি ক্লিনআপ (প্রতি মার্কেটে সর্বোচ্চ ২০০) */
+db.ref('wingo_history/'+currentMarket).limitToLast(1).on('value', ()=>{}, ()=>{});
+setInterval(()=>{
+  db.ref('wingo_history/'+currentMarket).once('value', s=>{
+    const n = s.numChildren();
+    if(n > 200){ let del = n-150; s.forEach(c=>{ if(del-- > 0) c.ref.remove(); }); }
+  });
+}, 120000);
+
+/* ================= পার্সোনাল বেট হিস্ট্রি (Firebase) ================= */
+if(USER_KEY){
+  db.ref('users/'+USER_KEY+'/wingo_bets').limitToLast(100).on('value', s=>{
+    const arr = [];
+    s.forEach(c=>{ arr.push(Object.assign({_id:c.key}, c.val())); });
+    arr.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+    userBetHistory = arr;
+    renderMyHistory();
+  });
+}
+
+/* ================= সেটেলমেন্ট ================= */
+function checkPendingBetsAgainstHistory(){
+  userBetHistory.forEach(b => {
+    if(b.status === 'PENDING' && b.market === currentMarket){
+      let result = historyData.find(h => String(h.period) === String(b.period));
+      if(result) settleBet(b, result);
+    }
+  });
+}
+function settleBet(b, result){
+  let num = parseInt(result.num);
+  let size = num >= 5 ? 'Big' : 'Small';
+  let isRed = [0,2,4,6,8].includes(num);
+  let isGreen = [1,3,5,7,9].includes(num);
+  let win = false, mult = 0;
+  if(String(b.selection) === String(num)){ win = true; mult = 9; }
+  else if(b.selection === size){ win = true; mult = 2; }
+  else if(b.selection === 'Green' && isGreen){ win = true; mult = (num===5?1.5:2); }
+  else if(b.selection === 'Red' && isRed){ win = true; mult = (num===0?1.5:2); }
+  else if(b.selection === 'Violet' && (num===0||num===5)){ win = true; mult = 4.5; }
+  if(win){
+    b.status = 'WIN';
+    b.wonAmt = +(b.amount * mult * 0.98).toFixed(2); /* ২% প্ল্যাটফর্ম ফি */
+    b.resultNum = num;
+    tryAdd(b.wonAmt, 'WinGo '+b.market+' win @ '+mult+'x — '+b.period);
+    setTimeout(()=>showResultPopup('win', b.wonAmt, num), 500);
+  } else {
+    b.status = 'LOSS';
+    b.resultNum = num;
+    setTimeout(()=>showResultPopup('loss', b.amount, num), 500);
+  }
+  if(b._id) db.ref('users/'+USER_KEY+'/wingo_bets/'+b._id).update({status:b.status, wonAmt:b.wonAmt||0, resultNum:num});
+}
+
+function updateDisplayData(){
+  processedDisplayData = historyData.slice(0,50);
+  let miniHtml = '';
+  for(let i=0;i<5;i++){
+    if(processedDisplayData[i]){
+      let n = processedDisplayData[i].num;
+      miniHtml += `<img src="${BALL_IMAGES[n]}" class="w-6 h-6 rounded-full shadow-sm" alt="${n}">`;
+    }
+  }
+  document.getElementById('recentBallsMini').innerHTML = miniHtml;
+  if(!document.getElementById('globalHistoryContainer').classList.contains('hidden-el')) renderHistory();
+  else if(!document.getElementById('chartHistoryContainer').classList.contains('hidden-el')) renderChart();
+  else renderMyHistory();
+}
+
+function switchMarket(m){
+  currentMarket = m;
+  let marketNames = {'30s':'WinGo 30s','1m':'WinGo 1M','3m':'WinGo 3M','5m':'WinGo 5M'};
+  document.getElementById('winGoTitleDisplay').innerText = marketNames[m];
+  ['30s','1m','3m','5m'].forEach(k=>{
+    document.getElementById('market-btn-'+k).classList.remove('market-btn-active');
+    document.getElementById('market-btn-'+k).classList.add('text-gray-500');
+  });
+  document.getElementById('market-btn-'+m).classList.remove('text-gray-500');
+  document.getElementById('market-btn-'+m).classList.add('market-btn-active');
+  globalCurrentPage = 1; chartCurrentPage = 1; personalHistoryCurrentPage = 1;
+  fetchHistory();
+}
+
+function toggleSound(){
+  isSoundMuted = !isSoundMuted;
+  const btn = document.getElementById('soundToggleBtn');
+  if(isSoundMuted){ btn.classList.remove('fa-volume-up'); btn.classList.add('fa-volume-mute','text-gray-500'); }
+  else { btn.classList.add('fa-volume-up'); btn.classList.remove('fa-volume-mute','text-gray-500'); }
+}
+
+/* ================= বেট ================= */
+function setQuick(n){ quickAmt = n; gToast('Quick amount: ৳'+n); }
+function randomPick(){ selectBet(Math.floor(Math.random()*10)); }
+
+function selectBet(type){
+  if(!document.getElementById('bettingLockOverlay').classList.contains('hidden-el')) return;
+  currentBet = {type, amount: quickAmt};
+  const el = document.getElementById('selectedType');
+  if(!isNaN(parseInt(type))){
+    let num = parseInt(type);
+    el.innerHTML = `<img src="${BALL_IMAGES[num]}" class="w-16 h-16 inline-block drop-shadow-md">`;
+  } else {
+    el.innerText = type;
+    if(type == 'Green') el.className = 'text-4xl font-black uppercase text-green-500 drop-shadow-sm';
+    else if(type == 'Red') el.className = 'text-4xl font-black uppercase text-red-500 drop-shadow-sm';
+    else if(type == 'Violet') el.className = 'text-4xl font-black uppercase text-purple-500 drop-shadow-sm';
+    else el.className = 'text-4xl font-black uppercase text-gray-800 drop-shadow-sm';
+  }
+  let marketNames = {'30s':'WinGo 30s','1m':'WinGo 1Min','3m':'WinGo 3Min','5m':'WinGo 5Min'};
+  document.getElementById('betMarketNameDisplay').innerText = marketNames[currentMarket];
+  document.getElementById('finalAmount').value = quickAmt;
+  paintBal();
+  document.getElementById('betConfirmModal').classList.remove('hidden-el');
+}
+
+function adjustBet(n){
+  let el = document.getElementById('finalAmount');
+  let v = parseInt(el.value) + n;
+  if(v < 1) v = 1;
+  el.value = v;
+}
+
+function confirmBet(){
+  const amt = parseInt(document.getElementById('finalAmount').value);
+  if(!amt || amt < 1) return gToast('সর্বনিম্ন বেট ৳1!', true);
+  if(!USER_KEY) return gToast('অ্যাপে লগইন করে আসুন!', true);
+  if(!balanceLoaded) return gToast('Balance loading...', true);
+  if(userBalance < amt){ gToast('Insufficient Balance!', true); return; }
+  tryDeduct(amt, ok=>{
+    if(!ok){ gToast('Insufficient Balance!', true); return; }
+    let activePeriod = currentLivePeriods[currentMarket];
+    const bet = {
+      market: currentMarket,
+      period: activePeriod,
+      selection: String(currentBet.type),
+      amount: amt,
+      status: 'PENDING',
+      date: new Date().toISOString(),
+      timestamp: Date.now()
+    };
+    const ref = db.ref('users/'+USER_KEY+'/wingo_bets').push(bet);
+    bet._id = ref.key;
+    userBetHistory.unshift(bet);
+    paintBal();
+    hideModal('betConfirmModal');
+    renderMyHistory();
+    gToast('Bet placed: '+currentBet.type+' — ৳'+amt);
+  });
+}
+
+/* ================= গ্লোবাল হিস্ট্রি ================= */
+function renderHistory(){
+  const con = document.getElementById('globalHistory');
+  if(!con) return;
+  const totalPages = Math.ceil(processedDisplayData.length/PAGE_SIZE)||1;
+  if(globalCurrentPage > totalPages) globalCurrentPage = totalPages;
+  if(globalCurrentPage < 1) globalCurrentPage = 1;
+  const startIdx = (globalCurrentPage-1)*PAGE_SIZE;
+  const pageData = processedDisplayData.slice(startIdx, startIdx+PAGE_SIZE);
+  let html = '';
+  pageData.forEach(r=>{
+    let num = parseInt(r.num);
+    let dots = '';
+    if(num === 0) dots = `<span class="dot dot-red"></span><span class="dot dot-violet"></span>`;
+    else if(num === 5) dots = `<span class="dot dot-green"></span><span class="dot dot-violet"></span>`;
+    else if(num % 2 === 0) dots = `<span class="dot dot-red"></span>`;
+    else dots = `<span class="dot dot-green"></span>`;
+    html += `<div class="flex justify-between items-center p-3 border-b border-gray-100 text-xs text-center hover:bg-gray-50 transition"><div class="w-2/5 text-gray-500 text-left pl-2 font-mono">${r.period}</div><div class="w-1/5 text-center flex justify-center"><img src="${BALL_IMAGES[num]}" class="w-8 h-8 drop-shadow-sm" alt="${num}"></div><div class="w-1/5 text-center font-bold capitalize text-gray-800">${r.size}</div><div class="w-1/5 flex justify-center items-center gap-1">${dots}</div></div>`;
+  });
+  if(!pageData.length) html = '<div class="text-center text-gray-400 font-bold py-8 text-xs uppercase tracking-widest">Waiting for first result...</div>';
+  con.innerHTML = html;
+  document.getElementById('pageIndicator').innerText = `${globalCurrentPage}/${totalPages}`;
+}
+function changePage(dir){
+  const totalPages = Math.ceil(processedDisplayData.length/PAGE_SIZE)||1;
+  globalCurrentPage += dir;
+  if(globalCurrentPage < 1) globalCurrentPage = 1;
+  if(globalCurrentPage > totalPages) globalCurrentPage = totalPages;
+  renderHistory();
+}
+
+/* ================= চার্ট ================= */
+function calculateChartStats(data){
+  let missing = Array(10).fill(0), avgMissing = Array(10).fill(0), frequency = Array(10).fill(0), maxConsecutive = Array(10).fill(0), currConsecutive = Array(10).fill(0), lastSeenIndex = Array(10).fill(-1), gapSum = Array(10).fill(0);
+  for(let i = data.length-1; i >= 0; i--){
+    let n = parseInt(data[i].num);
+    frequency[n]++;
+    for(let j=0;j<10;j++){
+      if(j===n){ currConsecutive[j]++; if(currConsecutive[j] > maxConsecutive[j]) maxConsecutive[j] = currConsecutive[j]; }
+      else currConsecutive[j] = 0;
+    }
+    let periodIndex = (data.length-1) - i;
+    if(lastSeenIndex[n] !== -1) gapSum[n] += (periodIndex - lastSeenIndex[n] - 1);
+    lastSeenIndex[n] = periodIndex;
+  }
+  let topIndex = data.length - 1;
+  for(let j=0;j<10;j++){
+    if(lastSeenIndex[j] !== -1){ missing[j] = topIndex - lastSeenIndex[j]; avgMissing[j] = frequency[j]>1 ? Math.floor(gapSum[j]/(frequency[j]-1)) : missing[j]; }
+    else { missing[j] = data.length; avgMissing[j] = data.length; }
+  }
+  return {missing, avgMissing, frequency, maxConsecutive};
+}
+function renderStatRow(title, arr, colorCls){
+  let h = `<div class="grid grid-cols-[1fr_repeat(10,1fr)] gap-1 text-center items-center py-1"><div class="text-left font-bold text-gray-500 text-[9px] uppercase tracking-wider">${title}</div>`;
+  for(let i=0;i<10;i++) h += `<div class="font-bold ${colorCls} text-[10px]">${arr[i]}</div>`;
+  h += `</div>`;
+  return h;
+}
+function renderChart(){
+  if(processedDisplayData.length === 0) return;
+  const stats = calculateChartStats(processedDisplayData);
+  let statsHtml = `<div class="grid grid-cols-[1fr_repeat(10,1fr)] gap-1 text-center items-center mb-3 pb-3 border-b border-gray-100"><div class="text-left font-black text-gray-800 text-[10px] uppercase tracking-wider">Statistic</div>`;
+  for(let i=0;i<10;i++) statsHtml += `<div class="mx-auto"><img src="${BALL_IMAGES[i]}" class="w-6 h-6 drop-shadow-sm" alt="${i}"></div>`;
+  statsHtml += `</div>`;
+  statsHtml += renderStatRow('Missing', stats.missing, 'text-gray-400');
+  statsHtml += renderStatRow('Avg missing', stats.avgMissing, 'text-gray-500');
+  statsHtml += renderStatRow('Frequency', stats.frequency, 'text-[#F3C326]');
+  statsHtml += renderStatRow('Max consec.', stats.maxConsecutive, 'text-gray-400');
+  document.getElementById('chartStats').innerHTML = statsHtml;
+  const totalPages = Math.ceil(processedDisplayData.length/PAGE_SIZE)||1;
+  if(chartCurrentPage > totalPages) chartCurrentPage = totalPages;
+  const startIdx = (chartCurrentPage-1)*PAGE_SIZE;
+  const pageData = processedDisplayData.slice(startIdx, startIdx+PAGE_SIZE);
+  let rowsHtml = '';
+  pageData.forEach(r=>{
+    let num = parseInt(r.num);
+    let sizeClass = r.size === 'Big' ? 'bg-orange-500 text-white' : 'bg-blue-500 text-white';
+    let sizeLetter = r.size === 'Big' ? 'B' : 'S';
+    rowsHtml += `<div class="grid grid-cols-[auto_1fr_auto] gap-2 items-center py-2.5 border-b border-gray-100"><div class="text-[10px] text-gray-500 font-mono w-[95px]">${r.period}</div><div class="grid grid-cols-10 gap-1 text-center relative z-10 w-full max-w-[200px] mx-auto">`;
+    for(let i=0;i<10;i++){
+      if(i===num) rowsHtml += `<div class="mx-auto chart-win-num"><img src="${BALL_IMAGES[i]}" class="w-5 h-5 drop-shadow-sm" alt="${i}"></div>`;
+      else rowsHtml += `<div class="mx-auto w-[20px] h-[20px] rounded-full text-gray-300 flex items-center justify-center text-[10px] font-bold">${i}</div>`;
+    }
+    rowsHtml += `</div><div class="w-5 h-5 rounded-sm flex items-center justify-center text-[10px] font-black ${sizeClass} shadow-sm">${sizeLetter}</div></div>`;
+  });
+  document.getElementById('chartRows').innerHTML = rowsHtml;
+  document.getElementById('chartPageIndicator').innerText = `${chartCurrentPage}/${totalPages}`;
+  setTimeout(drawTrendLines, 50);
+}
+function drawTrendLines(){
+  const canvas = document.getElementById('chartLineCanvas');
+  const drawBox = document.getElementById('chartDrawBox');
+  if(!canvas || !drawBox) return;
+  canvas.setAttribute('width', drawBox.offsetWidth);
+  canvas.setAttribute('height', drawBox.offsetHeight);
+  const winElements = document.querySelectorAll('.chart-win-num');
+  const boxRect = drawBox.getBoundingClientRect();
+  let svgHTML = '';
+  for(let i=0;i<winElements.length-1;i++){
+    const rect1 = winElements[i].getBoundingClientRect();
+    const rect2 = winElements[i+1].getBoundingClientRect();
+    const x1 = rect1.left - boxRect.left + (rect1.width/2);
+    const y1 = rect1.top - boxRect.top + (rect1.height/2);
+    const x2 = rect2.left - boxRect.left + (rect2.width/2);
+    const y2 = rect2.top - boxRect.top + (rect2.height/2);
+    svgHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F3C326" stroke-width="1.5" opacity="0.6" />`;
+  }
+  canvas.innerHTML = svgHTML;
+}
+function changeChartPage(dir){
+  const totalPages = Math.ceil(processedDisplayData.length/PAGE_SIZE)||1;
+  chartCurrentPage += dir;
+  if(chartCurrentPage < 1) chartCurrentPage = 1;
+  if(chartCurrentPage > totalPages) chartCurrentPage = totalPages;
+  renderChart();
+}
+
+function toggleGameTab(t){
+  document.getElementById('globalHistoryContainer').classList.add('hidden-el');
+  document.getElementById('chartHistoryContainer').classList.add('hidden-el');
+  document.getElementById('personalHistoryContainer').classList.add('hidden-el');
+  document.getElementById('tabGlobal').className = "flex-1 py-3 text-gray-500 bg-transparent font-bold text-xs uppercase tracking-wider transition hover:text-gray-800";
+  document.getElementById('tabChart').className = "flex-1 py-3 text-gray-500 bg-transparent font-bold text-xs uppercase tracking-wider transition hover:text-gray-800";
+  document.getElementById('tabPersonal').className = "flex-1 py-3 text-gray-500 bg-transparent font-bold text-xs uppercase tracking-wider transition hover:text-gray-800";
+  if(t === 'global'){ document.getElementById('globalHistoryContainer').classList.remove('hidden-el'); document.getElementById('tabGlobal').className = "flex-1 py-3 bg-[#F3C326] text-white rounded-xl font-black text-xs uppercase tracking-wider shadow-sm transition"; renderHistory(); }
+  else if(t === 'chart'){ document.getElementById('chartHistoryContainer').classList.remove('hidden-el'); document.getElementById('tabChart').className = "flex-1 py-3 bg-[#F3C326] text-white rounded-xl font-black text-xs uppercase tracking-wider shadow-sm transition"; renderChart(); }
+  else if(t === 'personal'){ document.getElementById('personalHistoryContainer').classList.remove('hidden-el'); document.getElementById('tabPersonal').className = "flex-1 py-3 bg-[#F3C326] text-white rounded-xl font-black text-xs uppercase tracking-wider shadow-sm transition"; renderMyHistory(); }
+}
+
+/* ================= মাই হিস্ট্রি ================= */
+function renderMyHistory(){
+  const div = document.getElementById('personalHistory');
+  if(!div) return;
+  let betsArr = userBetHistory.filter(b => b.market === currentMarket);
+  const totalPages = Math.ceil(betsArr.length/PAGE_SIZE)||1;
+  if(personalHistoryCurrentPage > totalPages) personalHistoryCurrentPage = totalPages;
+  if(personalHistoryCurrentPage < 1) personalHistoryCurrentPage = 1;
+  const startIdx = (personalHistoryCurrentPage-1)*PAGE_SIZE;
+  const pageData = betsArr.slice(startIdx, startIdx+PAGE_SIZE);
+  let html = '';
+  pageData.forEach(b=>{
+    let isWin = b.status === 'WIN';
+    let isPending = b.status === 'PENDING';
+    let selDisplay = '';
+    if(!isNaN(parseInt(b.selection))){
+      let num = parseInt(b.selection);
+      selDisplay = `<img src="${BALL_IMAGES[num]}" class="w-10 h-10 drop-shadow-sm" alt="${num}">`;
+    } else {
+      let colorBg = 'bg-gray-400';
+      if(b.selection === 'Green') colorBg = 'bg-green-500';
+      else if(b.selection === 'Red') colorBg = 'bg-red-500';
+      else if(b.selection === 'Violet') colorBg = 'bg-purple-500';
+      else if(b.selection === 'Big') colorBg = 'bg-orange-500';
+      else if(b.selection === 'Small') colorBg = 'bg-blue-500';
+      selDisplay = `<div class="w-[50px] h-[50px] rounded-xl flex items-center justify-center text-white font-black text-sm shadow-inner ${colorBg}">${b.selection}</div>`;
+    }
+    let stClass = isWin ? 'text-green-500 border-green-500' : (isPending ? 'text-[#F3C326] border-[#F3C326]' : 'text-red-500 border-red-500');
+    let stText = isWin ? 'Succeed' : (isPending ? 'Pending' : 'Failed');
+    let amtStr = isWin ? '+৳'+(b.wonAmt||0).toFixed(2) : (isPending ? '৳'+b.amount : '-৳'+b.amount);
+    html += `<div class="flex items-center justify-between p-3 border border-gray-100 bg-white mb-2 rounded-xl shadow-sm"><div class="w-[50px] h-[50px] flex items-center justify-center">${selDisplay}</div><div class="flex-1 px-4"><div class="text-gray-800 font-bold text-[14px] flex items-center gap-1">${b.period}</div><div class="text-gray-400 text-[11px] font-medium mt-0.5">${(b.date||'').replace('T',' ').substring(0,19)}</div></div><div class="text-right flex flex-col items-end"><div class="text-[11px] font-bold px-3 py-0.5 rounded border ${stClass} bg-white mb-1 tracking-wider inline-block">${stText}</div><div class="${stClass.split(' ')[0]} font-black text-[14px] drop-shadow-sm">${amtStr}</div></div></div>`;
+  });
+  if(html === ''){
+    html = '<div class="text-center text-gray-400 mt-6 font-bold pb-6">No bets yet.</div>';
+    document.getElementById('personalPagination').classList.add('hidden-el');
+  } else {
+    document.getElementById('personalPagination').classList.remove('hidden-el');
+    document.getElementById('personalPageIndicator').innerText = `${personalHistoryCurrentPage}/${totalPages}`;
+  }
+  div.innerHTML = html;
+}
+function changePersonalPage(dir){
+  personalHistoryCurrentPage += dir;
+  renderMyHistory();
+}
+
+/* ================= রেজাল্ট পপআপ ================= */
+function showResultPopup(type, amt, resultNum){
+  const popup = document.getElementById('resultPopup');
+  const winCard = document.getElementById('winCard');
+  const lossCard = document.getElementById('lossCard');
+  const confettiCon = document.getElementById('confettiContainer');
+  winCard.classList.add('hidden-el');
+  lossCard.classList.add('hidden-el');
+  confettiCon.innerHTML = '';
+  if(type === 'win'){
+    winCard.classList.remove('hidden-el');
+    document.getElementById('winAmount').innerText = '+ ৳' + amt.toFixed(2);
+    let html = '';
+    for(let i=0;i<30;i++){
+      let left = Math.random()*100;
+      let animDelay = Math.random()*2;
+      let colors = ['#F3C326','#FB923C','#EF4444','#FFFFFF'];
+      let color = colors[Math.floor(Math.random()*colors.length)];
+      html += `<div class="confetti" style="left:${left}%; animation-delay:${animDelay}s; background-color:${color};"></div>`;
+    }
+    confettiCon.innerHTML = html;
+  } else {
+    lossCard.classList.remove('hidden-el');
+    document.getElementById('lossAmount').innerText = '- ৳' + amt.toFixed(2);
+  }
+  popup.classList.remove('hidden-el');
+}
+function closeResultPopup(){
+  document.getElementById('resultPopup').classList.add('hidden-el');
+  document.getElementById('winCard').classList.add('hidden-el');
+  document.getElementById('lossCard').classList.add('hidden-el');
+  document.getElementById('confettiContainer').innerHTML = '';
+}
+function hideModal(id){ document.getElementById(id).classList.add('hidden-el'); }
+
+/* ================= বুট ================= */
+window.onload = function(){
+  initTimer();
+  fetchHistory();
+  paintBal();
+};
+</script>
+</body>
+</html>
+
+
+#https://i.ibb.co/mFTnVxTd/f24f054199.jpg

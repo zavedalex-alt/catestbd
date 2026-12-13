@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>TradeFly Trading Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#13ec37",
+            "background-light": "#f6f8f6",
+            "background-dark": "#121212",
+            "background-dark-alt": "#102213",
+            "ui-dark": "#1E1E1E",
+            "ui-dark-alt": "#1A3A1F",
+            "text-light": "#E0E0E0",
+            "text-gray-medium": "#9E9E9E",
+            "text-gray-light": "#BDBDBD",
+            "up-green": "#00C853",
+            "down-red": "#D50000",
+            "highlight-gold": "#FFD700"
+          },
+          fontFamily: { "display": ["Inter", "sans-serif"] },
+          borderRadius: { "DEFAULT": "1rem", "lg": "1.5rem", "xl": "2rem", "full": "9999px" },
+          boxShadow: { 
+            'glow-green': '0 0 15px 5px rgba(19, 236, 55, 0.3)', 
+            'glow-red': '0 0 15px 5px rgba(213, 0, 0, 0.3)' 
+          }
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: max(884px, 100dvh);
+      overscroll-behavior: none;
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24 }
+    
+    /* Screen Navigation */
+    .screen {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        background-color: var(--bg-color, #121212);
+        color: #E0E0E0;
+    }
+    .screen.active {
+        display: flex;
+    }
+
+    /* Login/sign-up removed: open the game directly. */
+    #screen-login, #screen-forgot-password, #screen-password-reset-confirmation {
+        display: none !important;
+    }
+
+    /* Asset Selector Modal */
+    #asset-selector-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        transform: translateY(100%);
+        transition: transform 0.3s ease-in-out;
+    }
+    #asset-selector-modal.show {
+        transform: translateY(0);
+    }
+
+
+    /* Trade feedback animation */
+    .trade-feedback {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 1rem 2rem;
+        border-radius: 1rem; font-size: 1.5rem; font-weight: bold; color: white; opacity: 0;
+        transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out; pointer-events: none;
+        z-index: 100; text-shadow: 0 0 10px #000;
+    }
+    .trade-feedback.win { background-color: rgba(0, 200, 83, 0.8); }
+    .trade-feedback.loss { background-color: rgba(213, 0, 0, 0.8); }
+    .trade-feedback.show { opacity: 1; transform: translate(-50%, -70%); }
+
+    /* Larger mobile trading controls */
+    .trade-action-btn {
+        min-height: 64px;
+        font-size: 1.15rem;
+        touch-action: manipulation;
+    }
+    .quick-amount button {
+        min-height: 72px;
+        width: 100%;
+        font-size: 1.05rem;
+    }
+    @media (max-width: 480px) {
+        .quick-amount {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px !important;
+            width: 100%;
+        }
+        .quick-amount button {
+            min-height: 78px;
+            padding: 0.75rem 0.5rem;
+        }
+    }
+
+    /* UP/DOWN selection confirmation */
+    .selection-confirmation {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translate(-50%, -12px) scale(.96);
+        padding: .55rem .9rem;
+        border-radius: .8rem;
+        font-size: .95rem;
+        font-weight: 800;
+        color: #fff;
+        background: rgba(15, 23, 42, .94);
+        border: 1px solid rgba(255,255,255,.14);
+        box-shadow: 0 8px 24px rgba(0,0,0,.28);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 110;
+        white-space: nowrap;
+        transition: opacity .18s ease, transform .18s ease;
+    }
+    .selection-confirmation.show {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+    .selection-confirmation.up { border-color: rgba(0, 200, 83, .65); }
+    .selection-confirmation.down { border-color: rgba(213, 0, 0, .65); }
+  
+/* GAME-ONLY MODE */
+.screen:not(#screen-dashboard) {
+    display: none !important;
+}
+.app-nav {
+    display: none !important;
+}
+.balance-display,
+.balance-box {
+    display: none !important;
+}
+#screen-dashboard header .text-gray-400 {
+    display: none !important;
+}
+
+
+    .trade-action-btn {
+        min-height: 68px !important;
+        position: relative;
+        z-index: 5;
+    }
+    #screen-dashboard > main > div:last-child {
+        flex-shrink: 0;
+    }
+
+
+    /* Compact mobile layout: keep trading buttons visible */
+    .trade-action-btn {
+        min-height: 54px !important;
+        font-size: 1rem !important;
+    }
+    .quick-amount {
+        min-height: 52px !important;
+        padding: 10px 6px !important;
+        font-size: .95rem !important;
+    }
+    #quick-amounts {
+        gap: 8px !important;
+    }
+
+</style>
+
+<style id="tradefly-visibility-fix">
+  #quick-amounts {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #quick-amounts .quick-amount {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 72px !important;
+    padding: 14px 6px !important;
+    color: #fff !important;
+    background: #242424 !important;
+    border: 1px solid #555 !important;
+    border-radius: 12px !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+  }
+  #btn-down, #btn-up {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: 76px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 22px !important;
+    color: #fff !important;
+    font-size: 24px !important;
+    font-weight: 900 !important;
+    position: relative !important;
+    z-index: 20 !important;
+  }
+  #btn-down {
+    background: #e50909 !important;
+  }
+  #btn-up {
+    background: #00c853 !important;
+  }
+  @media (max-width: 420px) {
+    #quick-amounts {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    #btn-down, #btn-up {
+      min-height: 68px !important;
+      font-size: 21px !important;
+    }
+  }
+</style>
+
+<style id="tradefly-mobile-button-fix">
+  /* Fix mobile viewport: the old 884px minimum made the bottom controls fall below the screen. */
+  html, body {
+    height: 100%;
+    min-height: 100dvh !important;
+    overflow: hidden;
+  }
+
+  #app-container {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+  }
+
+  /* Make the game area more compact so UP/DOWN stay inside the visible screen. */
+  #screen-dashboard > main {
+    min-height: 0 !important;
+  }
+
+  #screen-dashboard > main > div:first-child {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
+  #screen-dashboard .relative.w-full.h-\[205px\] {
+    height: 145px !important;
+  }
+
+  #screen-dashboard > main > div:last-child {
+    flex-shrink: 0 !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-bottom: 8px !important;
+  }
+
+  #screen-dashboard > main > div:last-child > div.grid.grid-cols-2 {
+    gap: 8px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
+  #screen-dashboard #time-value,
+  #screen-dashboard #amount-value {
+    font-size: 16px !important;
+  }
+
+  #screen-dashboard > main > div:last-child .min-h-\[76px\] {
+    min-height: 56px !important;
+  }
+
+  #screen-dashboard > main > div:last-child button.p-4 {
+    padding: 8px !important;
+  }
+
+  #screen-dashboard #quick-amounts {
+    gap: 6px !important;
+  }
+
+  #screen-dashboard #quick-amounts .quick-amount {
+    min-height: 48px !important;
+    padding: 8px 4px !important;
+    font-size: 14px !important;
+  }
+
+  #screen-dashboard > main > div:last-child > div.grid.grid-cols-2:last-child {
+    margin-top: 2px !important;
+  }
+
+  #screen-dashboard #btn-down,
+  #screen-dashboard #btn-up {
+    min-height: 54px !important;
+    height: 54px !important;
+    border-radius: 16px !important;
+    font-size: 18px !important;
+  }
+
+  @media (max-width: 420px) {
+    #screen-dashboard .relative.w-full.h-\[205px\] {
+      height: 125px !important;
+    }
+
+    #screen-dashboard #quick-amounts .quick-amount {
+      min-height: 44px !important;
+    }
+
+    #screen-dashboard #btn-down,
+    #screen-dashboard #btn-up {
+      min-height: 50px !important;
+      height: 50px !important;
+      font-size: 17px !important;
+    }
+  }
+</style>
+
+
+<style id="tradefly-final-mobile-layout">
+  @media (max-width: 600px) {
+    /* Make the chart/game area noticeably larger */
+    #screen-dashboard .relative.w-full.h-\[205px\] {
+      height: 205px !important;
+    }
+
+    /* Move the control section a little lower */
+    #screen-dashboard > main > div:last-child {
+      transform: translateY(18px) !important;
+    }
+
+    /* Keep UP/DOWN visible while moving them down */
+    #screen-dashboard #btn-down,
+    #screen-dashboard #btn-up {
+      min-height: 54px !important;
+      height: 54px !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    #screen-dashboard .relative.w-full.h-\[205px\] {
+      height: 185px !important;
+    }
+
+    #screen-dashboard > main > div:last-child {
+      transform: translateY(14px) !important;
+    }
+  }
+</style>
+
+</head>
+
+<body class="bg-background-dark">
+  <div id="app-container" class="relative w-full max-w-md mx-auto h-screen overflow-hidden bg-background-dark">
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: LOGIN / SIGN UP                                             -->
+    <!-- =================================================================== -->
+    <div id="screen-login" class="screen justify-center p-4" style="--bg-color: #102213;">
+      <div class="w-full max-w-sm mx-auto flex flex-col items-center gap-8">
+        <div class="flex items-center gap-2">
+            <div class="w-12 h-12 flex items-center justify-center bg-primary rounded-full">
+                <span class="material-symbols-outlined text-background-dark text-3xl">trending_up</span>
+            </div>
+            <h1 class="text-3xl font-bold text-white">TradeFly</h1>
+        </div>
+        <div class="flex w-full px-4 py-3">
+            <div class="flex h-12 flex-1 items-center justify-center rounded-full bg-ui-dark-alt p-1.5">
+                <label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-2 has-[:checked]:bg-primary has-[:checked]:text-black has-[:checked]:shadow-[0_4px_10px_rgba(19,236,55,0.2)] text-white text-base font-medium leading-normal transition-colors duration-300">
+                    <span class="truncate">Login</span>
+                    <input checked class="invisible w-0" name="auth-toggle" type="radio" value="Login"/>
+                </label>
+                <label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-2 has-[:checked]:bg-primary has-[:checked]:text-black has-[:checked]:shadow-[0_4px_10px_rgba(19,236,55,0.2)] text-white text-base font-medium leading-normal transition-colors duration-300">
+                    <span class="truncate">Sign Up</span>
+                    <input class="invisible w-0" name="auth-toggle" type="radio" value="Sign Up"/>
+                </label>
+            </div>
+        </div>
+        <div class="w-full flex flex-col gap-4 px-4">
+            <label class="flex flex-col flex-1">
+                <p class="text-white text-base font-medium leading-normal pb-2">Email</p>
+                <input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border-none bg-ui-dark-alt h-14 placeholder:text-gray-400 p-4 text-base font-normal leading-normal" placeholder="Enter your email" type="email" value=""/>
+            </label>
+            <label class="flex flex-col flex-1">
+                <p class="text-white text-base font-medium leading-normal pb-2">Password</p>
+                <div class="flex w-full flex-1 items-stretch rounded-lg bg-ui-dark-alt focus-within:ring-2 focus-within:ring-primary/50">
+                    <input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden text-white focus:outline-0 focus:ring-0 border-none bg-transparent h-14 placeholder:text-gray-400 p-4 rounded-l-lg pr-2 text-base font-normal leading-normal" placeholder="Enter your password" type="password" value=""/>
+                    <button aria-label="Toggle password visibility" class="text-gray-400 flex border-none bg-transparent items-center justify-center pr-4 rounded-r-lg" onclick="togglePasswordVisibility(this)">
+                        <span class="material-symbols-outlined">visibility_off</span>
+                    </button>
+                </div>
+            </label>
+            <a class="text-primary text-sm font-normal leading-normal pt-1 text-right underline" href="javascript:void(0)" onclick="navigateTo('screen-forgot-password')">Forgot Password?</a>
+            <button class="flex items-center justify-center w-full h-14 mt-4 rounded-full bg-primary text-black text-lg font-bold shadow-[0_4px_15px_rgba(19,236,55,0.25)] hover:bg-primary/90 transition-colors" onclick="navigateTo('screen-dashboard')">
+                Login
+            </button>
+        </div>
+        <div class="flex items-center w-full max-w-xs gap-4 px-4">
+            <hr class="w-full border-t border-gray-700"/>
+            <span class="text-gray-400 text-sm font-medium">OR</span>
+            <hr class="w-full border-t border-gray-700"/>
+        </div>
+        <div class="w-full px-4">
+            <button class="flex items-center justify-center w-full h-14 rounded-full bg-ui-dark-alt text-white text-base font-medium border border-gray-700 hover:bg-gray-800 transition-colors">
+                <img alt="Google logo" class="w-6 h-6 mr-3" src="https://lh3.googleusercontent.com/COxitqgJr1sJnIDe8-jiKhxDx1FrYbtRHKJ9z_hELisAlapwE9LUPh6fcXIfb5vwpbMl4xl9H9TRFPc5NOO8Sb3VSgIBrfRYvW6cUA"/>
+                Continue with Google
+            </button>
+        </div>
+        <p class="text-gray-500 text-xs text-center px-4 max-w-sm">
+            By signing up, you agree to our <a class="underline text-gray-400" href="#">Terms of Service</a> & <a class="underline text-gray-400" href="#">Privacy Policy</a>.
+        </p>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: FORGOT PASSWORD                                             -->
+    <!-- =================================================================== -->
+    <div id="screen-forgot-password" class="screen p-4" style="--bg-color: #102213;">
+        <main class="flex flex-1 flex-col justify-between">
+            <div class="flex-1 py-6">
+                <div class="flex items-center justify-between pb-8">
+                    <button class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/5 text-white" onclick="navigateTo('screen-login')">
+                        <span class="material-symbols-outlined text-2xl">arrow_back_ios_new</span>
+                    </button>
+                </div>
+                <div class="flex flex-col gap-4 text-left">
+                    <h1 class="text-3xl font-bold leading-tight tracking-tighter text-white">Reset Password</h1>
+                    <p class="text-base font-normal leading-normal text-gray-400">Enter the email associated with your account and we'll send a link to reset your password.</p>
+                </div>
+                <div class="mt-10">
+                    <label class="flex flex-col w-full">
+                        <p class="pb-2 text-sm font-medium leading-normal text-gray-300">Email Address</p>
+                        <div class="relative flex items-center">
+                            <span class="material-symbols-outlined absolute left-4 text-xl text-gray-400">mail</span>
+                            <input class="form-input h-14 w-full min-w-0 flex-1 resize-none overflow-hidden rounded-full border border-gray-700 bg-gray-800/50 pl-12 pr-4 text-base font-normal leading-normal text-white placeholder:text-gray-500 focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/40" placeholder="Enter your email" type="email" value=""/>
+                        </div>
+                    </label>
+                </div>
+                <div class="mt-8 flex">
+                    <button class="flex h-14 min-w-[84px] max-w-[480px] flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-primary text-base font-bold leading-normal tracking-wide text-background-dark shadow-lg shadow-primary/20 transition-transform duration-200 active:scale-95" onclick="navigateTo('screen-password-reset-confirmation')">
+                        <span class="truncate">Send Reset Link</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: PASSWORD RESET CONFIRMATION                                 -->
+    <!-- =================================================================== -->
+    <div id="screen-password-reset-confirmation" class="screen justify-center" style="--bg-color: #102213;">
+         <div class="flex flex-col grow justify-center items-center w-full max-w-md mx-auto p-6">
+            <div class="flex items-center justify-center w-24 h-24 bg-primary/20 rounded-full mb-8">
+                <span class="material-symbols-outlined text-primary text-6xl" style="font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 48;">check_circle</span>
+            </div>
+            <h1 class="text-white tracking-tight text-[32px] font-bold leading-tight px-4 text-center pb-3 pt-2">Check Your Email</h1>
+            <p class="text-gray-300 text-base font-normal leading-normal pb-3 pt-1 px-4 text-center">We have sent password reset instructions to your email address <strong class="text-white">n***@email.com</strong>.</p>
+            <p class="text-primary/70 text-sm font-normal leading-normal pb-8 pt-1 px-4 text-center">If you don't see the email, please check your spam folder.</p>
+            <div class="w-full flex-grow"></div>
+            <div class="flex px-4 py-3 w-full">
+                <button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-5 flex-1 bg-primary text-background-dark-alt text-base font-bold leading-normal tracking-[0.015em] shadow-lg shadow-primary/20 hover:bg-opacity-90 transition-opacity" onclick="navigateTo('screen-login')">
+                    <span class="truncate">Back to Login</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: TRADING DASHBOARD (CHART)                                   -->
+    <!-- =================================================================== -->
+    <div id="screen-dashboard" class="screen">
+      <header class="flex items-center p-4 bg-background-dark flex-shrink-0">
+        <div class="flex-1">
+          <h1 class="text-white text-lg font-bold leading-tight">Trading platform</h1>
+          <p class="text-gray-400 text-sm font-medium leading-normal">Demo account</p>
+        </div>
+        <div class="flex items-center gap-2 balance-box">
+          <span class="material-symbols-outlined text-highlight-gold">account_balance_wallet</span>
+          <p id="balance-amount" class="text-highlight-gold text-lg font-bold leading-normal balance-display">$1000.00</p>
+        </div>
+      </header>
+
+      <main class="flex-1 flex flex-col overflow-y-auto">
+        <div class="flex-1 flex flex-col justify-center items-center px-4 pt-2 pb-4">
+          <button id="asset-selector-btn" class="text-white text-base font-medium leading-normal self-start flex items-center gap-2" onclick="openAssetSelector()">
+            <span>BTC/USD</span>
+            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
+          </button>
+          <div class="relative w-full h-[205px] min-h-0 flex-none overflow-hidden">
+            <div id="trade-feedback" class="trade-feedback"></div>
+            <div id="selection-confirmation" class="selection-confirmation" aria-live="polite"></div>
+            <svg id="chart-svg" class="absolute inset-0" height="100%" preserveaspectratio="none" viewbox="0 0 350 200" width="100%">
+              <g id="grid-lines">
+                <line stroke="#333" stroke-dasharray="2 2" stroke-width="0.5" x1="0" x2="350" y1="50"></line>
+                <line stroke="#333" stroke-dasharray="2 2" stroke-width="0.5" x1="0" x2="350" y1="100"></line>
+                <line stroke="#333" stroke-dasharray="2 2" stroke-width="0.5" x1="0" x2="350" y1="150"></line>
+              </g>
+              <g id="chart-content"></g>
+              <g id="trade-entry-line-container"></g>
+              <g id="current-price-line">
+                  <line stroke="#FFD700" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="350" y1="55" y2="55"></line>
+                  <circle cx="265" cy="55" fill="#FFD700" r="3"></circle>
+                  <filter id="glow">
+                      <feGaussianBlur result="coloredBlur" stdDeviation="4"></feGaussianBlur>
+                      <feMerge><feMergeNode in="coloredBlur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+                  </filter>
+                  <circle cx="265" cy="55" fill="#FFD700" opacity="0.6" r="7" style="filter: url(#glow);"></circle>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="px-4 pb-4 bg-background-dark rounded-t-lg">
+          <h4 class="text-gray-400 text-sm font-bold leading-normal tracking-wide text-center pt-4 pb-2"></h4>
+          <div class="grid grid-cols-2 gap-4 py-3">
+            <div>
+              <p class="text-text-light text-sm font-medium pb-2">Time</p>
+              <div class="flex items-center bg-ui-dark rounded-lg min-h-[76px]">
+                <button id="time-minus" class="p-4 text-gray-400 text-xl">−</button>
+                <input id="time-value" class="form-input flex-1 w-full text-center bg-transparent border-0 text-white focus:ring-0 text-lg font-semibold" value="5 sec" readonly/>
+                <button id="time-plus" class="p-4 text-gray-400 text-xl">+</button>
+              </div>
+            </div>
+            <div>
+              <p class="text-text-light text-sm font-medium pb-2">Amount</p>
+              <div class="flex items-center bg-ui-dark rounded-lg overflow-hidden min-h-[76px]">
+                <button id="amount-minus" type="button" class="p-4 text-gray-400 text-xl">−</button>
+                <div class="flex-1 flex items-center justify-center min-w-0">
+                  <span class="text-white text-lg">$</span>
+                  <input id="amount-value" type="number" inputmode="decimal" min="1" step="1"
+                    class="form-input w-full text-center bg-transparent border-0 text-white focus:ring-0 text-lg font-semibold"
+                    value="40" aria-label="Trade amount"/>
+                </div>
+                <button id="amount-plus" type="button" class="p-4 text-gray-400 text-xl">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="py-2">
+            <p class="text-white text-lg font-bold mb-3">Quick Amount</p>
+            <div id="quick-amounts" class="grid grid-cols-3 gap-3 w-full">
+              <button type="button" data-quick-amount="10" class="quick-amount bg-ui-dark text-white rounded-xl py-4 text-lg font-bold border border-gray-600 min-h-[72px]">$10</button>
+              <button type="button" data-quick-amount="50" class="quick-amount bg-ui-dark text-white rounded-xl py-4 text-lg font-bold border border-gray-600 min-h-[72px]">$50</button>
+              <button type="button" data-quick-amount="100" class="quick-amount bg-ui-dark text-white rounded-xl py-4 text-lg font-bold border border-gray-600 min-h-[72px]">$100</button>
+              <button type="button" data-quick-amount="200" class="quick-amount bg-ui-dark text-white rounded-xl py-4 text-lg font-bold border border-gray-600 min-h-[72px]">$200</button>
+              <button type="button" data-quick-amount="300" class="quick-amount bg-ui-dark text-white rounded-xl py-4 text-lg font-bold border border-gray-600 min-h-[72px]">$300</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 py-3">
+            <button id="btn-down" class="trade-action-btn flex items-center justify-center gap-2 h-16 rounded-xl bg-down-red text-white font-bold text-xl shadow-glow-red">
+              <span class="material-symbols-outlined">arrow_downward</span> Down
+            </button>
+            <button id="btn-up" class="trade-action-btn flex items-center justify-center gap-2 h-16 rounded-xl bg-up-green text-white font-bold text-xl shadow-glow-green">
+              <span class="material-symbols-outlined">arrow_upward</span> Up
+            </button>
+          </div>
+        </div>
+      </main>
+      <nav class="app-nav flex justify-around items-center bg-ui-dark p-2 flex-shrink-0">
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="dashboard" onclick="navigateTo('screen-dashboard')"><span class="material-symbols-outlined">candlestick_chart</span><span class="text-xs font-medium">Chart</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="trades" onclick="navigateTo('screen-trades')"><span class="material-symbols-outlined">history</span><span class="text-xs font-medium">Trades</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="wallet" onclick="navigateTo('screen-wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span class="text-xs font-medium">Wallet</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="rankings" onclick="navigateTo('screen-rankings')"><span class="material-symbols-outlined">leaderboard</span><span class="text-xs font-medium">Rankings</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="help" onclick="navigateTo('screen-help')"><span class="material-symbols-outlined">help_outline</span><span class="text-xs font-medium">Help</span></a>
+      </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: TRADES HISTORY                                              -->
+    <!-- =================================================================== -->
+    <div id="screen-trades" class="screen">
+        <header class="flex items-center justify-between p-4 bg-background-dark flex-shrink-0 border-b border-gray-800">
+            <h1 class="text-white text-xl font-bold">Trades</h1>
+            <div class="flex items-center gap-4">
+                <button><span class="material-symbols-outlined text-gray-400">filter_list</span></button>
+                <button><span class="material-symbols-outlined text-gray-400">swap_vert</span></button>
+            </div>
+        </header>
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            <div class="flex border-b border-gray-800 flex-shrink-0">
+                <button class="flex-1 py-3 text-center text-primary font-bold border-b-2 border-primary">Open</button>
+                <button class="flex-1 py-3 text-center text-gray-400 font-medium">History</button>
+                <button class="flex-1 py-3 text-center text-gray-400 font-medium">Pending</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <div class="bg-ui-dark p-4 rounded-lg">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">BTC/USD</h3>
+                            <span class="text-xs font-medium text-gray-400">10:45:12</span>
+                        </div>
+                        <div class="text-lg font-bold text-up-green text-right">
+                            <span>+$150.25</span><span class="text-sm font-medium block">(+1.50%)</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <div>
+                            <p class="text-gray-400">Type</p>
+                            <p class="text-white font-medium flex items-center gap-1"><span class="material-symbols-outlined text-up-green text-base">arrow_upward</span><span>Buy</span></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-gray-400">Entry Price</p>
+                            <p class="text-white font-medium">45,120.50</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-400">Current Price</p>
+                            <p class="text-white font-medium">45,796.25</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-ui-dark p-4 rounded-lg">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">ETH/USD</h3>
+                            <span class="text-xs font-medium text-gray-400">10:42:55</span>
+                        </div>
+                        <div class="text-lg font-bold text-down-red text-right">
+                            <span>-$80.10</span><span class="text-sm font-medium block">(-0.85%)</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <div>
+                            <p class="text-gray-400">Type</p>
+                            <p class="text-white font-medium flex items-center gap-1"><span class="material-symbols-outlined text-down-red text-base">arrow_downward</span><span>Sell</span></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-gray-400">Entry Price</p>
+                            <p class="text-white font-medium">3,145.80</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-400">Current Price</p>
+                            <p class="text-white font-medium">3,119.10</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-ui-dark p-4 rounded-lg">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">SOL/USD</h3>
+                            <span class="text-xs font-medium text-gray-400">10:39:02</span>
+                        </div>
+                        <div class="text-lg font-bold text-up-green text-right">
+                            <span>+$210.60</span><span class="text-sm font-medium block">(+2.10%)</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <div>
+                            <p class="text-gray-400">Type</p>
+                            <p class="text-white font-medium flex items-center gap-1"><span class="material-symbols-outlined text-up-green text-base">arrow_upward</span><span>Buy</span></p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-gray-400">Entry Price</p>
+                            <p class="text-white font-medium">150.20</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-400">Current Price</p>
+                            <p class="text-white font-medium">153.35</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <nav class="app-nav flex justify-around items-center bg-ui-dark p-2 flex-shrink-0">
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="dashboard" onclick="navigateTo('screen-dashboard')"><span class="material-symbols-outlined">candlestick_chart</span><span class="text-xs font-medium">Chart</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="trades" onclick="navigateTo('screen-trades')"><span class="material-symbols-outlined">history</span><span class="text-xs font-medium">Trades</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="wallet" onclick="navigateTo('screen-wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span class="text-xs font-medium">Wallet</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="rankings" onclick="navigateTo('screen-rankings')"><span class="material-symbols-outlined">leaderboard</span><span class="text-xs font-medium">Rankings</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="help" onclick="navigateTo('screen-help')"><span class="material-symbols-outlined">help_outline</span><span class="text-xs font-medium">Help</span></a>
+      </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: WALLET (REDESIGNED)                                         -->
+    <!-- =================================================================== -->
+    <div id="screen-wallet" class="screen">
+        <header class="flex items-center justify-between p-4 bg-background-dark flex-shrink-0">
+            <h1 class="text-white text-xl font-bold">TradeFly Trading Platform</h1>
+            <button><span class="material-symbols-outlined text-gray-400">more_vert</span></button>
+        </header>
+        <main class="flex-1 flex flex-col overflow-y-auto p-4">
+            <div class="bg-ui-dark p-6 rounded-2xl mb-6">
+                <p class="text-text-gray-medium text-sm mb-2">Available Funds</p>
+                <h2 class="text-4xl font-bold text-white balance-display">$10,000.00</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button class="bg-primary text-background-dark font-bold py-3 rounded-full flex items-center justify-center gap-2" onclick="navigateTo('screen-deposit-methods')">
+                    <span class="material-symbols-outlined">add</span><span>Deposit</span>
+                </button>
+                <button class="bg-ui-dark text-white font-bold py-3 rounded-full flex items-center justify-center gap-2" onclick="navigateTo('screen-withdrawal-methods')">
+                    <span class="material-symbols-outlined">north_west</span><span>Withdraw</span>
+                </button>
+            </div>
+            <div class="flex-1 flex flex-col">
+                <h3 class="text-lg font-bold text-white mb-4">Transaction History</h3>
+                <div class="flex-1 overflow-y-auto space-y-3">
+                     <div class="bg-ui-dark p-4 rounded-xl flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-green-500/20 p-3 rounded-full flex items-center justify-center size-12">
+                                <span class="material-symbols-outlined text-up-green">south_west</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">Deposit</p>
+                                <p class="text-xs text-text-gray-medium">May 21, 2024</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-up-green">+$1,000.00</p>
+                            <p class="text-xs text-text-gray-medium">Completed</p>
+                        </div>
+                    </div>
+                    <div class="bg-ui-dark p-4 rounded-xl flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-red-500/20 p-3 rounded-full flex items-center justify-center size-12">
+                                <span class="material-symbols-outlined text-down-red">north_east</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">Withdrawal</p>
+                                <p class="text-xs text-text-gray-medium">May 20, 2024</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-down-red">-$500.00</p>
+                            <p class="text-xs text-text-gray-medium">Completed</p>
+                        </div>
+                    </div>
+                    <div class="bg-ui-dark p-4 rounded-xl flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-yellow-500/20 p-3 rounded-full flex items-center justify-center size-12">
+                                <span class="material-symbols-outlined text-highlight-gold">north_east</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">Withdrawal</p>
+                                <p class="text-xs text-text-gray-medium">May 17, 2024</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-highlight-gold">-$1,200.00</p>
+                            <p class="text-xs text-highlight-gold">Pending</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <nav class="app-nav flex justify-around items-center bg-ui-dark p-2 flex-shrink-0">
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="dashboard" onclick="navigateTo('screen-dashboard')"><span class="material-symbols-outlined">candlestick_chart</span><span class="text-xs font-medium">Chart</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="trades" onclick="navigateTo('screen-trades')"><span class="material-symbols-outlined">history</span><span class="text-xs font-medium">Trades</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="wallet" onclick="navigateTo('screen-wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span class="text-xs font-medium">Wallet</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="rankings" onclick="navigateTo('screen-rankings')"><span class="material-symbols-outlined">leaderboard</span><span class="text-xs font-medium">Rankings</span></a>
+          <a class="nav-link flex flex-col items-center gap-1 w-1/5" href="javascript:void(0)" data-target="help" onclick="navigateTo('screen-help')"><span class="material-symbols-outlined">help_outline</span><span class="text-xs font-medium">Help</span></a>
+      </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: RANKINGS                                                    -->
+    <!-- =================================================================== -->
+    <div id="screen-rankings" class="screen" style="--bg-color: #102213;">
+        <header class="flex items-center p-4 pb-2 justify-between shrink-0">
+            <div class="w-12"></div>
+            <h1 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Rankings</h1>
+            <div class="flex w-12 items-center justify-end">
+                <button class="h-12 w-12 flex items-center justify-center"><span class="material-symbols-outlined text-2xl">share</span></button>
+            </div>
+        </header>
+        <div class="flex px-4 py-3 shrink-0">
+            <div class="flex h-10 flex-1 items-center justify-center rounded-full bg-black/50 p-1">
+                <label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-2 text-gray-400 has-[:checked]:bg-primary has-[:checked]:text-black text-sm font-medium"><span class="truncate">Daily</span><input checked name="time-filter" type="radio" class="invisible w-0"/></label>
+                <label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-2 text-gray-400 has-[:checked]:bg-primary has-[:checked]:text-black text-sm font-medium"><span class="truncate">Weekly</span><input name="time-filter" type="radio" class="invisible w-0"/></label>
+                <label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-2 text-gray-400 has-[:checked]:bg-primary has-[:checked]:text-black text-sm font-medium"><span class="truncate">Monthly</span><input name="time-filter" type="radio" class="invisible w-0"/></label>
+                <label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-2 text-gray-400 has-[:checked]:bg-primary has-[:checked]:text-black text-sm font-medium"><span class="truncate">All Time</span><input name="time-filter" type="radio" class="invisible w-0"/></label>
+            </div>
+        </div>
+        <main class="flex-1 overflow-y-auto px-4 pt-2 pb-24 space-y-2">
+            <!-- Dummy Ranking Items -->
+            <div class="flex items-center gap-4 min-h-[72px] py-2 justify-between">
+                <div class="flex items-center gap-4"><p class="text-gray-400 text-lg font-medium w-6 text-center">1</p><div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-12 w-12" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA_MxTce43dWJSfOeHadJs7ie92bsytPlyk4rN5pa3auDIcYxLj2j8vqCxCYO5MYxA5KdBINbEiW6G8pMpWg89oDwb12rkvTD-OSoD9i5NJhFLpNcNOTA1DqKhK_ofBoaYyh7EALdLdRPIYLH631iZjP9gU2iw2QaFB4rbo3oN_BcrFmkOjrr3KDY7hcfAK7H2z767Qv1G1GBnEBuF3t61IzNiUSQaKhhevtbhqyDmqm27xOqHJdVIPDZGDSwxbQuGqcWA1IsTFJss-");'></div><div><p class="text-white text-base font-semibold">trader_z</p><p class="text-gray-400 text-sm">Profit / Loss</p></div></div><div class="shrink-0"><p class="text-green-500 text-base font-medium">+150.25%</p></div>
+            </div>
+            <div class="flex items-center gap-4 min-h-[72px] py-2 justify-between">
+                <div class="flex items-center gap-4"><p class="text-gray-400 text-lg font-medium w-6 text-center">2</p><div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-12 w-12" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCq9OAikrRVmsY4rBJjtptM1_nSopwZ4TX4M_kaxyJkGaJI073L4UTA7Nxz3dCRbKzpF_NvzDyWW52mcv6G_Sa-kdZtXlxaZ1iYEyZ7keiYztduwLSVcDs0z8rur5vjQE_fvdAKMamjaoR5alUreASihcrNkIdKryCvvjy2RiuhIT0FqPzRQ_a7nrMnpVn9-1tNa9VgyCgZ_t__n82sLiANqveeUSBg09koVSINNYTKKMyUPcIigXtYoVowc8llPAJyfrDfw36b42cA");'></div><div><p class="text-white text-base font-semibold">crypto_king</p><p class="text-gray-400 text-sm">Profit / Loss</p></div></div><div class="shrink-0"><p class="text-green-500 text-base font-medium">+128.75%</p></div>
+            </div>
+            <!-- User Rank -->
+            <div class="flex items-center gap-4 min-h-[72px] py-2 px-4 justify-between rounded-lg bg-primary/20 border-2 border-primary">
+                <div class="flex items-center gap-4"><p class="text-primary text-lg font-bold w-6 text-center">127</p><div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-12 w-12" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBiszm0AN2tN58wGM4VAwJG9I9ctMcV3fjcqui5kpTpzdH8NqLbfLNbLfVEZgwt8IyJ6OZrrbvC1r6Akw9pqu_3538_iyqZ2Pptl97qr43O58Py3vqTLrWOT2wTqg23pRpAf0_ktxAx2dL8qydltAuksFiJ0hdeaSmiLZbmN8i7W-syr6M6Y0dzXt-59tfuJMND16AD8f2f9bMBAGaYGz44ZEzL7xtSMy-YjegKvL6ck08R9zRR8B4RUDi9CBitalyDyBwrBIHyKzGv");'></div><div><p class="text-white text-base font-semibold">you_trader</p><p class="text-gray-400 text-sm">Your Rank</p></div></div><div class="shrink-0"><p class="text-red-500 text-base font-medium">-3.15%</p></div>
+            </div>
+        </main>
+        <nav class="app-nav absolute bottom-0 left-0 right-0 flex justify-around bg-background-dark-alt/80 backdrop-blur-sm border-t border-white/10">
+            <a class="nav-link flex flex-col items-center justify-center p-3 w-1/5" href="javascript:void(0)" data-target="dashboard" onclick="navigateTo('screen-dashboard')"><span class="material-symbols-outlined text-2xl">candlestick_chart</span><span class="text-xs font-medium">Chart</span></a>
+            <a class="nav-link flex flex-col items-center justify-center p-3 w-1/5" href="javascript:void(0)" data-target="trades" onclick="navigateTo('screen-trades')"><span class="material-symbols-outlined text-2xl">history</span><span class="text-xs font-medium">Trades</span></a>
+            <a class="nav-link flex flex-col items-center justify-center p-3 w-1/5" href="javascript:void(0)" data-target="wallet" onclick="navigateTo('screen-wallet')"><span class="material-symbols-outlined text-2xl">account_balance_wallet</span><span class="text-xs font-medium">Wallet</span></a>
+            <a class="nav-link flex flex-col items-center justify-center p-3 w-1/5" href="javascript:void(0)" data-target="rankings" onclick="navigateTo('screen-rankings')"><span class="material-symbols-outlined text-2xl">leaderboard</span><span class="text-xs font-medium">Rankings</span></a>
+            <a class="nav-link flex flex-col items-center justify-center p-3 w-1/5" href="javascript:void(0)" data-target="help" onclick="navigateTo('screen-help')"><span class="material-symbols-outlined text-2xl">help_outline</span><span class="text-xs font-medium">Help</span></a>
+        </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: HELP & SUPPORT                                              -->
+    <!-- =================================================================== -->
+    <div id="screen-help" class="screen" style="--bg-color: #102213;">
+        <header class="flex items-center p-4 pb-2 justify-between sticky top-0 z-10 bg-background-dark-alt/80 backdrop-blur-sm">
+            <div class="w-12"></div>
+            <h1 class="text-white text-lg font-bold leading-tight flex-1 text-center">Help Center</h1>
+            <div class="w-12"></div>
+        </header>
+        <main class="flex-grow pb-28 overflow-y-auto">
+            <div class="px-4 py-3">
+                <div class="flex w-full flex-1 items-stretch rounded h-12">
+                    <div class="text-[#92c99b] flex bg-ui-dark-alt items-center justify-center pl-4 rounded-l"><span class="material-symbols-outlined">search</span></div>
+                    <input class="form-input flex w-full min-w-0 flex-1 rounded text-white focus:outline-0 focus:ring-0 border-none bg-ui-dark-alt h-full placeholder:text-[#92c99b] px-4 rounded-l-none border-l-0 pl-2 text-base" placeholder="Search for topics..."/>
+                </div>
+            </div>
+            <section>
+                <h2 class="text-white text-[22px] font-bold px-4 pb-3 pt-5">Frequently Asked Questions</h2>
+                <div class="flex flex-col p-4 pt-0 gap-3">
+                    <div class="flex flex-col rounded bg-ui-dark-alt px-4 py-2" onclick="navigateTo('screen-faq-detail')">
+                        <div class="flex cursor-pointer items-center justify-between gap-6 py-2">
+                            <p class="text-white text-sm font-medium">How do I place a stop-loss order?</p>
+                            <span class="material-symbols-outlined text-white">chevron_right</span>
+                        </div>
+                    </div>
+                     <details class="flex flex-col rounded bg-ui-dark-alt px-4 py-2 group">
+                        <summary class="flex cursor-pointer items-center justify-between gap-6 py-2"><p class="text-white text-sm font-medium">Account & Security</p><span class="material-symbols-outlined text-white group-open:rotate-180 transition-transform duration-300">expand_more</span></summary>
+                        <p class="text-[#92c99b] text-sm pt-2 border-t border-white/10">Detailed answer about account and security questions goes here.</p>
+                    </details>
+                </div>
+            </section>
+            <section>
+                <h2 class="text-white text-[22px] font-bold px-4 pb-3 pt-5">Still need help?</h2>
+                <div class="flex flex-col p-4 pt-0 gap-3">
+                    <a class="flex items-center justify-between w-full p-4 rounded bg-ui-dark-alt" href="#"><div class="flex items-center gap-4"><span class="material-symbols-outlined text-primary">chat</span><div><p class="text-white font-medium">Live Chat</p><p class="text-[#92c99b] text-xs">Available 24/7</p></div></div><span class="material-symbols-outlined text-white">chevron_right</span></a>
+                    <a class="flex items-center justify-between w-full p-4 rounded bg-ui-dark-alt" href="#"><div class="flex items-center gap-4"><span class="material-symbols-outlined text-primary">mail</span><div><p class="text-white font-medium">Email Us</p><p class="text-[#92c99b] text-xs">We'll reply within 24 hours</p></div></div><span class="material-symbols-outlined text-white">chevron_right</span></a>
+                </div>
+            </section>
+        </main>
+        <nav class="app-nav absolute bottom-0 left-0 right-0 flex justify-around bg-background-dark-alt/80 backdrop-blur-sm border-t border-white/10 h-20">
+            <a class="nav-link flex flex-col items-center justify-center w-full" href="javascript:void(0)" data-target="dashboard" onclick="navigateTo('screen-dashboard')"><span class="material-symbols-outlined">candlestick_chart</span><span class="text-xs mt-1">Chart</span></a>
+            <a class="nav-link flex flex-col items-center justify-center w-full" href="javascript:void(0)" data-target="trades" onclick="navigateTo('screen-trades')"><span class="material-symbols-outlined">history</span><span class="text-xs mt-1">Trades</span></a>
+            <a class="nav-link flex flex-col items-center justify-center w-full" href="javascript:void(0)" data-target="wallet" onclick="navigateTo('screen-wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span class="text-xs mt-1">Wallet</span></a>
+            <a class="nav-link flex flex-col items-center justify-center w-full" href="javascript:void(0)" data-target="rankings" onclick="navigateTo('screen-rankings')"><span class="material-symbols-outlined">leaderboard</span><span class="text-xs mt-1">Rankings</span></a>
+            <a class="nav-link flex flex-col items-center justify-center w-full" href="javascript:void(0)" data-target="help" onclick="navigateTo('screen-help')"><span class="material-symbols-outlined">help</span><span class="text-xs mt-1 font-bold">Help</span></a>
+        </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: FAQ DETAIL                                                  -->
+    <!-- =================================================================== -->
+    <div id="screen-faq-detail" class="screen" style="--bg-color: #102213;">
+        <div class="flex items-center p-4 pb-2 justify-between sticky top-0 z-10">
+            <button class="flex size-12 shrink-0 items-center justify-start text-white/90" onclick="navigateTo('screen-help')">
+                <span class="material-symbols-outlined text-3xl">arrow_back_ios_new</span>
+            </button>
+            <h2 class="text-white text-lg font-bold leading-tight flex-1 text-center pr-12">Help & Support</h2>
+        </div>
+        <main class="flex-1 px-4 overflow-y-auto">
+            <h1 class="text-white tracking-tight text-[32px] font-bold leading-tight pt-6 pb-4">How do I place a stop-loss order?</h1>
+            <p class="text-slate-300 text-base font-normal leading-relaxed pb-3">A stop-loss order is placed with a broker to buy or sell a specific stock once it reaches a certain price. A stop-loss is designed to limit an investor's loss on a security position.</p>
+            <p class="text-slate-300 text-base font-normal leading-relaxed pb-3">To place one, navigate to the trade screen, select your asset, and choose 'Stop' as the order type. You will need to define two key prices:</p>
+            <ul class="list-disc pl-5 space-y-4 pt-2 text-slate-300">
+                <li><strong class="font-bold text-slate-100">Stop Price:</strong> This is the price that triggers the sell order. When the asset's price hits this level, your order becomes active.</li>
+                <li><strong class="font-bold text-slate-100">Limit Price:</strong> This is the lowest price at which you are willing to sell. For a sell stop-loss, this is typically set slightly below the stop price.</li>
+            </ul>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: DEPOSIT METHODS                                             -->
+    <!-- =================================================================== -->
+    <div id="screen-deposit-methods" class="screen">
+        <header class="flex items-center p-4 flex-shrink-0">
+            <button class="mr-2" onclick="navigateTo('screen-wallet')"><span class="material-symbols-outlined text-gray-400">arrow_back_ios_new</span></button>
+            <h1 class="text-white text-xl font-bold text-center flex-1">Select Deposit Method</h1><div class="w-8"></div> 
+        </header>
+        <main class="flex-1 flex flex-col overflow-y-auto p-4 space-y-4">
+            <a class="bg-ui-dark p-4 rounded-lg flex justify-between items-center" href="javascript:void(0)" onclick="navigateTo('screen-deposit-amount')"><div class="flex items-center gap-4"><div class="bg-primary/20 p-3 rounded-full"><span class="material-symbols-outlined text-primary">credit_card</span></div><p class="font-bold text-white text-lg">Credit/Debit Card</p></div><span class="material-symbols-outlined text-text-gray-medium">chevron_right</span></a>
+            <a class="bg-ui-dark p-4 rounded-lg flex justify-between items-center" href="javascript:void(0)" onclick="navigateTo('screen-deposit-amount')"><div class="flex items-center gap-4"><div class="bg-primary/20 p-3 rounded-full"><span class="material-symbols-outlined text-primary">account_balance</span></div><p class="font-bold text-white text-lg">Bank Transfer</p></div><span class="material-symbols-outlined text-text-gray-medium">chevron_right</span></a>
+            <a class="bg-ui-dark p-4 rounded-lg flex justify-between items-center" href="javascript:void(0)" onclick="navigateTo('screen-deposit-amount')"><div class="flex items-center gap-4"><div class="bg-primary/20 p-3 rounded-full"><span class="material-symbols-outlined text-primary">currency_rupee</span></div><p class="font-bold text-white text-lg">UPI / Indian Netbanking</p></div><span class="material-symbols-outlined text-text-gray-medium">chevron_right</span></a>
+            <a class="bg-ui-dark p-4 rounded-lg flex justify-between items-center" href="javascript:void(0)" onclick="navigateTo('screen-deposit-amount')"><div class="flex items-center gap-4"><div class="bg-primary/20 p-3 rounded-full"><span class="material-symbols-outlined text-primary">currency_bitcoin</span></div><p class="font-bold text-white text-lg">Cryptocurrency</p></div><span class="material-symbols-outlined text-text-gray-medium">chevron_right</span></a>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: DEPOSIT AMOUNT                                              -->
+    <!-- =================================================================== -->
+    <div id="screen-deposit-amount" class="screen">
+        <header class="flex items-center p-4 flex-shrink-0">
+            <button onclick="navigateTo('screen-deposit-methods')"><span class="material-symbols-outlined">arrow_back_ios_new</span></button>
+            <h1 class="text-white text-xl font-bold text-center flex-grow">Enter Deposit Amount</h1><div class="w-8"></div>
+        </header>
+        <main class="flex-1 flex flex-col justify-between overflow-y-auto p-4">
+            <div class="flex-grow">
+                <div class="text-center my-8">
+                    <p class="text-text-gray-medium mb-2">Available funds: <span class="balance-display">$10,000.00</span></p>
+                    <div class="relative inline-block">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-5xl font-bold text-text-gray-medium">$</span>
+                        <input id="deposit-input" class="bg-transparent border-0 text-white text-6xl font-bold w-full text-center p-0 pl-12 focus:ring-0" placeholder="0.00" type="text" value="100.00"/>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-4 mb-6" id="deposit-presets">
+                    <button data-amount="50" class="bg-ui-dark py-3 rounded-full text-text-light font-bold">$50</button>
+                    <button data-amount="100" class="bg-primary py-3 rounded-full text-background-dark font-bold shadow-glow-green">$100</button>
+                    <button data-amount="500" class="bg-ui-dark py-3 rounded-full text-text-light font-bold">$500</button>
+                    <button data-amount="" class="bg-ui-dark py-3 rounded-full text-text-light font-bold">Custom</button>
+                </div>
+                <div class="bg-ui-dark p-4 rounded-xl text-sm space-y-3">
+                    <div class="flex justify-between"><span class="text-text-gray-medium">Deposit Amount</span><span class="text-white font-medium">$100.00</span></div>
+                    <div class="flex justify-between"><span class="text-text-gray-medium">Fee</span><span class="text-white font-medium">$0.00</span></div>
+                    <div class="border-t border-gray-700 my-2"></div>
+                    <div class="flex justify-between"><span class="text-text-gray-medium font-bold">You will receive</span><span class="text-primary font-bold">$100.00</span></div>
+                </div>
+            </div>
+            <div class="py-4">
+                <button class="bg-primary text-background-dark font-bold w-full py-4 rounded-full text-lg" onclick="navigateTo('screen-deposit-confirm')">Continue</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: CONFIRM DEPOSIT                                             -->
+    <!-- =================================================================== -->
+    <div id="screen-deposit-confirm" class="screen">
+        <header class="flex items-center p-4 flex-shrink-0">
+            <button onclick="navigateTo('screen-deposit-amount')"><span class="material-symbols-outlined text-white">arrow_back_ios_new</span></button>
+            <h1 class="text-white text-xl font-bold flex-1 text-center -ml-6">Confirm Deposit</h1>
+        </header>
+        <main class="flex-1 flex flex-col p-4">
+            <div class="bg-ui-dark p-6 rounded-xl mb-6 text-center"><p class="text-text-gray-medium text-sm mb-2">You are depositing</p><h2 class="text-5xl font-bold text-white">$100.00</h2></div>
+            <div class="bg-ui-dark rounded-xl p-6 flex-grow flex flex-col">
+                <h3 class="text-lg font-bold text-white mb-4">Deposit Details</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center"><span class="text-text-gray-medium">Method</span><div class="flex items-center gap-2"><img alt="Visa logo" class="h-6" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBt5YZo5b76L8qssURvySToEZfrTVLlQMpg_N4oOqUs29jkKlfLqmvY_NbUZp-H_iSXHqsjDlZ101scYqmIxuH-pm0V2_g2z-Vr8fDXIVDjesYHD84mzQ_B1mGH_UiXqixVNhpdowSrWBu3GsElI71_jX6tda1TB1UnejdRdyUJ4eETEI3UMP1-z4KjxOiRBug-d2KPTP9_zRJgCTxfKnWAyLq0sAL0tKr7bIKclDvMdtWjMiuToTf4pzEZjjupMpmYWZIYPcMkkots"/><span class="font-medium text-white">•••• 4242</span></div></div>
+                    <div class="flex justify-between items-center"><span class="text-text-gray-medium">Deposit Amount</span><span class="font-medium text-white">$100.00</span></div>
+                    <div class="flex justify-between items-center"><span class="text-text-gray-medium">Fee</span><span class="font-medium text-white">$0.00</span></div>
+                </div>
+                <div class="border-t border-gray-700 my-6"></div>
+                <div class="flex justify-between items-center"><span class="text-text-gray-medium">Total Deposit</span><span class="font-bold text-xl text-primary">$100.00</span></div>
+                <div class="mt-auto pt-6"><div class="text-center text-xs text-text-gray-medium p-4 bg-gray-900/50 rounded-lg"><p>Deposits may take up to 24 hours to be reflected in your account.</p></div></div>
+            </div>
+        </main>
+        <footer class="p-4 space-y-3 flex-shrink-0">
+            <button class="bg-primary text-background-dark font-bold py-4 rounded-full w-full text-lg" onclick="alert('Deposit confirmed!'); navigateTo('screen-wallet');">Confirm Deposit</button>
+            <button class="text-text-gray-medium font-bold py-4 rounded-full w-full" onclick="navigateTo('screen-wallet')">Cancel</button>
+        </footer>
+    </div>
+    
+    <!-- =================================================================== -->
+    <!-- SCREEN: WITHDRAWAL METHODS                                          -->
+    <!-- =================================================================== -->
+    <div id="screen-withdrawal-methods" class="screen" style="--bg-color: #102213;">
+        <div class="flex items-center p-4 pb-2">
+            <button class="flex size-12 shrink-0 items-center justify-start" onclick="navigateTo('screen-wallet')"><span class="material-symbols-outlined text-3xl text-zinc-400">arrow_back</span></button>
+            <h1 class="flex-1 text-center text-lg font-bold text-white -ml-12">Select Withdrawal Method</h1>
+        </div>
+        <div class="flex flex-col gap-2 p-4 pt-6">
+            <div class="flex cursor-pointer items-center gap-4 rounded-lg bg-ui-dark-alt p-4 min-h-[72px]" onclick="navigateTo('screen-withdrawal-amount')"><div class="flex items-center gap-4 flex-1"><div class="flex items-center justify-center rounded-lg bg-primary/20 shrink-0 size-12"><span class="material-symbols-outlined text-primary text-3xl">account_balance</span></div><div><p class="text-base font-medium text-white">Bank Transfer</p><p class="text-sm font-normal text-zinc-400">Withdraw to your bank account</p></div></div><div><div class="flex size-7 items-center justify-center text-zinc-500"><span class="material-symbols-outlined">chevron_right</span></div></div></div>
+            <div class="flex cursor-pointer items-center gap-4 rounded-lg bg-ui-dark-alt p-4 min-h-[72px]" onclick="navigateTo('screen-withdrawal-upi-entry')"><div class="flex items-center gap-4 flex-1"><div class="flex items-center justify-center rounded-lg bg-primary/20 shrink-0 size-12"><span class="material-symbols-outlined text-primary text-3xl">currency_rupee</span></div><div><p class="text-base font-medium text-white">UPI</p><p class="text-sm font-normal text-zinc-400">Withdraw directly to a UPI ID</p></div></div><div><div class="flex size-7 items-center justify-center text-zinc-500"><span class="material-symbols-outlined">chevron_right</span></div></div></div>
+            <div class="flex cursor-pointer items-center gap-4 rounded-lg bg-ui-dark-alt p-4 min-h-[72px]" onclick="navigateTo('screen-withdrawal-amount')"><div class="flex items-center gap-4 flex-1"><div class="flex items-center justify-center rounded-lg bg-primary/20 shrink-0 size-12"><span class="material-symbols-outlined text-primary text-3xl">currency_bitcoin</span></div><div><p class="text-base font-medium text-white">Cryptocurrency</p><p class="text-sm font-normal text-zinc-400">Withdraw to a crypto wallet</p></div></div><div><div class="flex size-7 items-center justify-center text-zinc-500"><span class="material-symbols-outlined">chevron_right</span></div></div></div>
+        </div>
+    </div>
+    
+    <!-- =================================================================== -->
+    <!-- SCREEN: WITHDRAWAL AMOUNT (NON-UPI)                                 -->
+    <!-- =================================================================== -->
+    <div id="screen-withdrawal-amount" class="screen" style="--bg-color: #102213;">
+        <div class="flex items-center p-4">
+            <button class="flex size-12 shrink-0 items-center justify-center" onclick="navigateTo('screen-withdrawal-methods')"><span class="material-symbols-outlined text-2xl">arrow_back</span></button>
+            <h2 class="text-white text-lg font-bold flex-1 text-center -ml-12">Enter Withdrawal Amount</h2>
+        </div>
+        <div class="flex flex-1 flex-col p-4">
+            <div class="flex-grow">
+                <p class="text-gray-400 text-base text-center pt-1 pb-2">Available for Withdrawal</p>
+                <h1 class="text-white tracking-light text-5xl font-bold text-center pb-8 balance-display">$10,000.00</h1>
+                <div class="flex flex-col items-center">
+                    <div class="relative flex w-full max-w-sm flex-1 items-stretch rounded-lg">
+                        <span class="flex items-center pl-6 pr-2 text-3xl font-bold text-white bg-primary/20 rounded-l-lg">$</span>
+                        <input class="form-input flex w-full min-w-0 flex-1 text-white focus:outline-0 focus:ring-0 border-none bg-primary/20 h-20 placeholder:text-gray-400 p-4 text-3xl font-bold" placeholder="0.00" value="250.00"/>
+                        <button class="flex items-center justify-center px-4 rounded-r-lg bg-primary/20 text-primary font-bold text-base">MAX</button>
+                    </div>
+                </div>
+                <div class="p-4 mt-8">
+                    <div class="flex justify-between py-2.5"><p class="text-gray-400 text-sm">Transaction Fee:</p><p class="text-white text-sm text-right">$1.50</p></div>
+                    <div class="flex justify-between py-2.5"><p class="text-gray-400 text-sm">You will receive:</p><p class="text-primary text-base font-bold text-right">$248.50</p></div>
+                </div>
+            </div>
+            <div class="w-full pt-4 pb-2">
+                <button class="flex w-full items-center justify-center rounded-lg bg-primary h-14 text-center" onclick="navigateTo('screen-withdrawal-confirm')"><span class="text-background-dark-alt text-lg font-bold">Continue</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- =================================================================== -->
+    <!-- SCREEN: WITHDRAWAL UPI ENTRY (NEW)                                  -->
+    <!-- =================================================================== -->
+    <div id="screen-withdrawal-upi-entry" class="screen" style="--bg-color: #102213;">
+        <header class="flex items-center p-4">
+            <button class="flex size-12 shrink-0 items-center justify-center" onclick="navigateTo('screen-withdrawal-methods')">
+                <span class="material-symbols-outlined text-2xl">arrow_back</span>
+            </button>
+            <h2 class="text-white text-lg font-bold flex-1 text-center -ml-12">Withdraw to UPI</h2>
+        </header>
+        <main class="flex flex-1 flex-col p-4">
+            <div class="flex-grow">
+                <p class="text-gray-400 text-base text-center pt-1 pb-2">Available Balance</p>
+                <h1 class="text-white tracking-light text-5xl font-bold text-center pb-8 balance-display">$10,000.00</h1>
+                
+                <div class="mb-6">
+                    <p class="text-white text-base font-medium leading-normal pb-2">Amount</p>
+                    <div class="relative flex w-full flex-1 items-stretch rounded-lg">
+                        <span class="flex items-center pl-6 pr-2 text-3xl font-bold text-white bg-primary/20 rounded-l-lg">$</span>
+                        <input class="form-input flex w-full min-w-0 flex-1 text-white focus:outline-0 focus:ring-0 border-none bg-primary/20 h-20 placeholder:text-gray-400 p-4 text-3xl font-bold" placeholder="0.00" value="250.00"/>
+                        <button class="flex items-center justify-center px-4 rounded-r-lg bg-primary/20 text-primary font-bold text-base">MAX</button>
+                    </div>
+                </div>
+
+                <div>
+                     <p class="text-white text-base font-medium leading-normal pb-2">UPI ID</p>
+                     <label class="flex flex-col flex-1">
+                        <input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border-none bg-ui-dark-alt h-14 placeholder:text-gray-400 p-4 text-base font-normal leading-normal" placeholder="yourname@bank" type="text" value=""/>
+                    </label>
+                </div>
+                 <p class="text-gray-500 text-xs mt-2 px-1">Ensure your UPI ID is correct. Transactions are final.</p>
+            </div>
+            
+            <div class="w-full pt-4 pb-2">
+                <button class="flex w-full items-center justify-center rounded-lg bg-primary h-14 text-center" onclick="navigateTo('screen-withdrawal-confirm-upi')">
+                    <span class="text-background-dark-alt text-lg font-bold">Continue</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN: CONFIRM WITHDRAWAL (BANK)                                   -->
+    <!-- =================================================================== -->
+    <div id="screen-withdrawal-confirm" class="screen" style="--bg-color: #102213;">
+        <header class="flex items-center p-4 pb-2">
+            <button class="flex size-12 shrink-0 items-center justify-start" onclick="navigateTo('screen-withdrawal-amount')"><span class="material-symbols-outlined text-3xl">arrow_back</span></button>
+            <h1 class="flex-1 text-center text-lg font-bold">Confirm Withdrawal</h1><div class="size-12 shrink-0"></div>
+        </header>
+        <main class="flex-1 px-4 pt-6 pb-36">
+            <h2 class="text-3xl font-bold text-white/90">Review your withdrawal</h2>
+            <div class="mt-8 flex items-center gap-4 rounded-lg bg-white/5 p-4">
+                <div class="flex items-center justify-center rounded-full bg-background-dark size-14"><span class="material-symbols-outlined text-3xl text-primary">account_balance</span></div>
+                <div><p class="text-base font-medium text-white">Bank of America •••• 1234</p><p class="text-sm text-white/60">Withdrawal Method</p></div>
+                <button class="ml-auto shrink-0 text-base font-medium text-primary">Change</button>
+            </div>
+            <div class="mt-6 space-y-4 rounded-lg bg-white/5 p-4">
+                <div class="flex items-center justify-between"><p class="text-sm text-white/60">Amount</p><p class="text-sm font-medium text-white/90">$250.00</p></div>
+                <div class="flex items-center justify-between"><p class="text-sm text-white/60">Processing Fee</p><p class="text-sm font-medium text-white/90">$1.50</p></div>
+                <div class="my-4 h-px w-full bg-white/10"></div>
+                <div class="flex items-center justify-between"><p class="text-base font-bold text-white/60">Total Withdrawal</p><p class="text-lg font-bold text-white">$251.50</p></div>
+            </div>
+        </main>
+        <footer class="absolute bottom-0 left-0 w-full bg-background-dark-alt/80 backdrop-blur-sm">
+            <div class="space-y-4 p-4 pb-8">
+                <button class="flex h-14 w-full items-center justify-center rounded-full bg-primary text-base font-bold text-background-dark-alt" onclick="alert('Withdrawal confirmed!'); navigateTo('screen-wallet');">Confirm Withdrawal</button>
+                <button class="flex h-14 w-full items-center justify-center rounded-full bg-transparent text-base font-medium text-white/80" onclick="navigateTo('screen-withdrawal-amount')">Cancel</button>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- =================================================================== -->
+    <!-- SCREEN: CONFIRM WITHDRAWAL (UPI - NEW)                              -->
+    <!-- =================================================================== -->
+    <div id="screen-withdrawal-confirm-upi" class="screen" style="--bg-color: #102213;">
+        <header class="flex items-center p-4 pb-2">
+            <button class="flex size-12 shrink-0 items-center justify-start" onclick="navigateTo('screen-withdrawal-upi-entry')"><span class="material-symbols-outlined text-3xl">arrow_back</span></button>
+            <h1 class="flex-1 text-center text-lg font-bold">Confirm UPI Withdrawal</h1><div class="size-12 shrink-0"></div>
+        </header>
+        <main class="flex-1 px-4 pt-6 pb-36">
+            <h2 class="text-3xl font-bold text-white/90">Review your withdrawal</h2>
+            <div class="mt-8 flex items-center gap-4 rounded-lg bg-white/5 p-4">
+                <div class="flex items-center justify-center rounded-full bg-background-dark size-14"><span class="material-symbols-outlined text-3xl text-primary">currency_rupee</span></div>
+                <div><p class="text-base font-medium text-white">sample-user@upi</p><p class="text-sm text-white/60">Withdrawal Method: UPI</p></div>
+                <button class="ml-auto shrink-0 text-base font-medium text-primary" onclick="navigateTo('screen-withdrawal-upi-entry')">Change</button>
+            </div>
+            <div class="mt-6 space-y-4 rounded-lg bg-white/5 p-4">
+                <div class="flex items-center justify-between"><p class="text-sm text-white/60">Amount</p><p class="text-sm font-medium text-white/90">$250.00</p></div>
+                <div class="flex items-center justify-between"><p class="text-sm text-white/60">Processing Fee</p><p class="text-sm font-medium text-white/90">$0.50</p></div>
+                <div class="my-4 h-px w-full bg-white/10"></div>
+                <div class="flex items-center justify-between"><p class="text-base font-bold text-white/60">Total Withdrawal</p><p class="text-lg font-bold text-white">$250.50</p></div>
+            </div>
+        </main>
+        <footer class="absolute bottom-0 left-0 w-full bg-background-dark-alt/80 backdrop-blur-sm">
+            <div class="space-y-4 p-4 pb-8">
+                <button class="flex h-14 w-full items-center justify-center rounded-full bg-primary text-base font-bold text-background-dark-alt" onclick="alert('Withdrawal to UPI confirmed!'); navigateTo('screen-wallet');">Confirm Withdrawal</button>
+                <button class="flex h-14 w-full items-center justify-center rounded-full bg-transparent text-base font-medium text-white/80" onclick="navigateTo('screen-withdrawal-upi-entry')">Cancel</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: ASSET SELECTOR                                               -->
+    <!-- =================================================================== -->
+    <div id="asset-selector-modal" class="bg-background-dark flex flex-col">
+        <header class="flex items-center p-4 flex-shrink-0">
+            <button onclick="closeAssetSelector()"><span class="material-symbols-outlined">close</span></button>
+            <h2 class="text-xl font-bold text-center flex-1">Select Asset</h2>
+            <div class="w-8"></div>
+        </header>
+        <div class="px-4 pb-4 flex-shrink-0">
+             <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+                <input id="asset-search-input" type="text" placeholder="Search asset..." class="w-full bg-ui-dark border border-gray-700 rounded-full h-12 pl-10 pr-4 text-white focus:ring-primary focus:border-primary">
+            </div>
+        </div>
+        <div id="asset-list-container" class="flex-1 overflow-y-auto px-4">
+            <div class="asset-category">
+                <h3 class="text-gray-400 font-bold text-sm uppercase tracking-wider py-2 sticky top-0 bg-background-dark">Cryptocurrencies</h3>
+                <ul class="asset-list">
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('BTC/USD', 'Bitcoin / US Dollar', 65000)" data-name="Bitcoin / US Dollar BTC/USD"><div><p class="font-bold">BTC/USD</p><p class="text-sm text-gray-400">Bitcoin</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('ETH/USD', 'Ethereum / US Dollar', 3500)" data-name="Ethereum / US Dollar ETH/USD"><div><p class="font-bold">ETH/USD</p><p class="text-sm text-gray-400">Ethereum</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('SOL/USD', 'Solana / US Dollar', 150)" data-name="Solana / US Dollar SOL/USD"><div><p class="font-bold">SOL/USD</p><p class="text-sm text-gray-400">Solana</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('XRP/USD', 'Ripple / US Dollar', 0.52)" data-name="Ripple / US Dollar XRP/USD"><div><p class="font-bold">XRP/USD</p><p class="text-sm text-gray-400">Ripple</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('ADA/USD', 'Cardano / US Dollar', 0.45)" data-name="Cardano / US Dollar ADA/USD"><div><p class="font-bold">ADA/USD</p><p class="text-sm text-gray-400">Cardano</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('DOGE/USD', 'Dogecoin / US Dollar', 0.15)" data-name="Dogecoin / US Dollar DOGE/USD"><div><p class="font-bold">DOGE/USD</p><p class="text-sm text-gray-400">Dogecoin</p></div></li>
+                </ul>
+            </div>
+            <div class="asset-category">
+                 <h3 class="text-gray-400 font-bold text-sm uppercase tracking-wider py-2 sticky top-0 bg-background-dark">Forex Pairs</h3>
+                 <ul class="asset-list">
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('EUR/USD', 'Euro / US Dollar', 1.08)" data-name="Euro / US Dollar EUR/USD"><div><p class="font-bold">EUR/USD</p><p class="text-sm text-gray-400">Euro</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('GBP/USD', 'British Pound / US Dollar', 1.27)" data-name="British Pound / US Dollar GBP/USD"><div><p class="font-bold">GBP/USD</p><p class="text-sm text-gray-400">British Pound</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('USD/JPY', 'US Dollar / Japanese Yen', 157.0)" data-name="US Dollar / Japanese Yen USD/JPY"><div><p class="font-bold">USD/JPY</p><p class="text-sm text-gray-400">Japanese Yen</p></div></li>
+                 </ul>
+            </div>
+             <div class="asset-category">
+                 <h3 class="text-gray-400 font-bold text-sm uppercase tracking-wider py-2 sticky top-0 bg-background-dark">Indian Pairs</h3>
+                 <ul class="asset-list">
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('USD/INR', 'US Dollar / Indian Rupee', 83.50)" data-name="US Dollar / Indian Rupee USD/INR"><div><p class="font-bold">USD/INR</p><p class="text-sm text-gray-400">Indian Rupee</p></div></li>
+                    <li class="asset-item flex justify-between items-center py-3 border-b border-gray-800 cursor-pointer" onclick="selectAsset('EUR/INR', 'Euro / Indian Rupee', 90.25)" data-name="Euro / Indian Rupee EUR/INR"><div><p class="font-bold">EUR/INR</p><p class="text-sm text-gray-400">Euro / Rupee</p></div></li>
+                 </ul>
+            </div>
+        </div>
+    </div>
+
+
+  </div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+  // Real user balance connection
+  const firebaseConfig = {
+  apiKey: "AIzaSyDhbQlpzwb6CVKz4sETxa_4Kcdfk18xHo0",
+  authDomain: "m80bet.firebaseapp.com",
+  databaseURL: "https://m80bet-default-rtdb.firebaseio.com",
+  projectId: "m80bet",
+  storageBucket: "m80bet.firebasestorage.app",
+  messagingSenderId: "236087695197",
+  appId: "1:236087695197:web:9a1840d76c32e6097a3ab4",
+  measurementId: "G-7WLTBZSFKX"
+};
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const realDb = firebase.database();
+  const USER_KEY = localStorage.getItem("bd71_user");
+
+  function realBalanceRef() {
+    if (!USER_KEY) throw new Error("User ID not found. Please open this game from the User Panel.");
+    return realDb.ref("users/" + USER_KEY + "/balance");
+  }
+
+  async function recordGameTx(type, amount, note) {
+    if (!USER_KEY) return;
+    try {
+      await realDb.ref("users/" + USER_KEY + "/transactions").push({
+        type: type,
+        amount: Number(amount),
+        method: "TradeFly Game",
+        status: "accepted",
+        note: note,
+        date: new Date().toLocaleString(),
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      });
+    } catch (err) {
+      console.warn("Transaction history write failed:", err);
+    }
+  }
+
+  async function deductRealBalance(amount) {
+    amount = Number(amount);
+    if (!Number.isFinite(amount) || amount <= 0 || !USER_KEY) return false;
+
+    const result = await realBalanceRef().transaction(current => {
+      const b = Number(current || 0);
+      if (!Number.isFinite(b) || b < amount) return;
+      return Number((b - amount).toFixed(2));
+    });
+
+    if (!result.committed) return false;
+    await recordGameTx("Trade Bet", -amount, "TradeFly bet");
+    return true;
+  }
+
+  async function creditRealBalance(amount) {
+    amount = Number(amount);
+    if (!Number.isFinite(amount) || amount <= 0 || !USER_KEY) return false;
+
+    const result = await realBalanceRef().transaction(current => {
+      const b = Number(current || 0);
+      if (!Number.isFinite(b)) return;
+      return Number((b + amount).toFixed(2));
+    });
+
+    if (!result.committed) return false;
+    await recordGameTx("Trade Win", amount, "TradeFly winning payout");
+    return true;
+  }
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ===================================================================
+    // GLOBAL STATE & NAVIGATION
+    // ===================================================================
+    let balance = 0.00;
+    const allNavLinks = document.querySelectorAll('.nav-link');
+
+    window.navigateTo = function(screenId) {
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+        const targetScreen = document.getElementById(screenId);
+        if (targetScreen) {
+            targetScreen.classList.add('active');
+        } else {
+            console.error(`Screen with id "${screenId}" not found.`);
+            document.getElementById('screen-login').classList.add('active');
+            return;
+        }
+
+        const navTarget = screenId.replace('screen-', '');
+        allNavLinks.forEach(link => {
+            const linkTarget = link.dataset.target;
+            if (linkTarget === navTarget) {
+                link.classList.remove('text-gray-400');
+                link.classList.add('text-primary');
+            } else {
+                link.classList.remove('text-primary');
+                link.classList.add('text-gray-400');
+            }
+        });
+        updateAllBalanceDisplays();
+    }
+    
+    function updateAllBalanceDisplays() {
+        const formattedBalance = `$${balance.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}`;
+        document.querySelectorAll('.balance-display').forEach(el => {
+            el.textContent = formattedBalance;
+        });
+    }
+    
+    // ===================================================================
+    // AUTH SCREENS LOGIC
+    // ===================================================================
+    window.togglePasswordVisibility = function(button) {
+        const input = button.previousElementSibling;
+        const icon = button.querySelector('.material-symbols-outlined');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.textContent = 'visibility';
+        } else {
+            input.type = 'password';
+            icon.textContent = 'visibility_off';
+        }
+    }
+
+
+    // ===================================================================
+    // DEPOSIT SCREEN LOGIC
+    // ===================================================================
+    const depositInput = document.getElementById('deposit-input');
+    const depositPresets = document.getElementById('deposit-presets');
+    if (depositPresets) {
+        depositPresets.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                depositPresets.querySelectorAll('button').forEach(btn => {
+                    btn.classList.remove('bg-primary', 'text-background-dark', 'shadow-glow-green');
+                    btn.classList.add('bg-ui-dark', 'text-text-light');
+                });
+                e.target.classList.add('bg-primary', 'text-background-dark', 'shadow-glow-green');
+                e.target.classList.remove('bg-ui-dark', 'text-text-light');
+
+                const amount = e.target.dataset.amount;
+                if (amount) {
+                    depositInput.value = `${parseInt(amount).toFixed(2)}`;
+                } else {
+                    depositInput.focus();
+                }
+            }
+        });
+    }
+
+    // ===================================================================
+    // ASSET SELECTOR LOGIC
+    // ===================================================================
+    const assetSelectorModal = document.getElementById('asset-selector-modal');
+    const assetSearchInput = document.getElementById('asset-search-input');
+    const assetCategories = document.querySelectorAll('.asset-category');
+
+    window.openAssetSelector = () => assetSelectorModal.classList.add('show');
+    window.closeAssetSelector = () => assetSelectorModal.classList.remove('show');
+
+    window.selectAsset = (symbol, name, price) => {
+        document.querySelector('#asset-selector-btn > span').textContent = symbol;
+        resetChartForNewAsset(price);
+        closeAssetSelector();
+    }
+
+    assetSearchInput.addEventListener('keyup', () => {
+        const searchTerm = assetSearchInput.value.toLowerCase();
+        assetCategories.forEach(category => {
+            const items = category.querySelectorAll('.asset-item');
+            let visibleItems = 0;
+            items.forEach(item => {
+                const itemName = item.dataset.name.toLowerCase();
+                if (itemName.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                    visibleItems++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            if (visibleItems === 0) {
+                category.style.display = 'none';
+            } else {
+                category.style.display = 'block';
+            }
+        });
+    });
+
+
+    // ===================================================================
+    // TRADING DASHBOARD LOGIC
+    // ===================================================================
+    let tradeAmount = 40, tradeTime = 5, isTradeActive = false;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const CHART_WIDTH = 350, CHART_HEIGHT = 200;
+    const CANDLE_WIDTH = 12, CANDLE_SPACING = 6, FULL_CANDLE_WIDTH = CANDLE_WIDTH + CANDLE_SPACING;
+    const RIGHT_MARGIN = 85, ACTION_X_POSITION = CHART_WIDTH - RIGHT_MARGIN;
+    const VISIBLE_CANDLE_COUNT_FOR_SCALING = 25;
+
+    let candlesData = [], currentPrice = 65000;
+    let priceMin = 64800, priceMax = 65200;
+    let priceMomentum = 0, centralPrice = 65000;
+    
+    let activeTradeEntryLine = null;
+    let activeTradePrice = null;
+    let chartInterval = null;
+    
+    const timeValueEl = document.getElementById('time-value'), amountValueEl = document.getElementById('amount-value');
+    const btnUp = document.getElementById('btn-up'), btnDown = document.getElementById('btn-down');
+    const chartContentGroup = document.getElementById('chart-content');
+    const tradeEntryLineContainer = document.getElementById('trade-entry-line-container');
+    const currentPriceLine = document.getElementById('current-price-line');
+    const tradeFeedbackEl = document.getElementById('trade-feedback');
+    const selectionConfirmationEl = document.getElementById('selection-confirmation');
+    let selectionConfirmationTimer = null;
+
+    const formatCurrency = (value) => `$${value.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}`;
+
+    const sanitizeAmount = (value) => {
+        const n = Number(value);
+        if (!Number.isFinite(n) || n <= 0) return 1;
+        return Math.min(100000000, Math.max(1, Number(n.toFixed(2))));
+    };
+
+    const updateControlsDisplay = () => {
+        timeValueEl.value = `${tradeTime} sec`;
+        amountValueEl.value = String(tradeAmount);
+    };
+
+    document.getElementById('time-minus').addEventListener('click', () => {
+        if (tradeTime > 5) { tradeTime -= 5; updateControlsDisplay(); }
+    });
+
+    document.getElementById('time-plus').addEventListener('click', () => {
+        tradeTime += 5;
+        updateControlsDisplay();
+    });
+
+    document.getElementById('amount-minus').addEventListener('click', () => {
+        tradeAmount = sanitizeAmount(tradeAmount - 10);
+        updateControlsDisplay();
+    });
+
+    document.getElementById('amount-plus').addEventListener('click', () => {
+        tradeAmount = sanitizeAmount(tradeAmount + 10);
+        updateControlsDisplay();
+    });
+
+    amountValueEl.addEventListener('input', () => {
+        const raw = Number(amountValueEl.value);
+        if (Number.isFinite(raw) && raw > 0) {
+            tradeAmount = Math.min(100000000, Number(raw.toFixed(2)));
+        }
+    });
+
+    amountValueEl.addEventListener('blur', () => {
+        tradeAmount = sanitizeAmount(amountValueEl.value);
+        updateControlsDisplay();
+    });
+
+    document.getElementById('quick-amounts').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quick-amount]');
+        if (!btn) return;
+        tradeAmount = Number(btn.dataset.quickAmount);
+        updateControlsDisplay();
+    });
+
+    function showSelectionConfirmation(prediction) {
+        if (!selectionConfirmationEl) return;
+
+        clearTimeout(selectionConfirmationTimer);
+
+        const isUp = prediction === 'up';
+        selectionConfirmationEl.textContent = isUp ? '↑ UP Selected' : '↓ DOWN Selected';
+        selectionConfirmationEl.className = `selection-confirmation ${isUp ? 'up' : 'down'} show`;
+
+        selectionConfirmationTimer = setTimeout(() => {
+            selectionConfirmationEl.classList.remove('show');
+        }, 2000);
+    }
+
+    const placeTrade = async (prediction) => {
+        if (isTradeActive) return;
+
+        tradeAmount = sanitizeAmount(amountValueEl.value);
+        updateControlsDisplay();
+
+        const amount = Number(tradeAmount);
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert("Invalid amount.");
+            return;
+        }
+
+        if (!USER_KEY) {
+            alert("User ID not found. Please open this game from the User Panel.");
+            return;
+        }
+
+        if (balance < amount) {
+            alert("Insufficient balance.");
+            return;
+        }
+
+        // Deduct the real Firebase balance atomically before starting the game.
+        btnUp.disabled = true;
+        btnDown.disabled = true;
+        btnUp.classList.add('opacity-50');
+        btnDown.classList.add('opacity-50');
+
+        let deducted = false;
+        try {
+            deducted = await deductRealBalance(amount);
+        } catch (err) {
+            console.error(err);
+            deducted = false;
+        }
+
+        if (!deducted) {
+            btnUp.disabled = false;
+            btnDown.disabled = false;
+            btnUp.classList.remove('opacity-50');
+            btnDown.classList.remove('opacity-50');
+            alert("Bet could not be placed. Your real balance was not deducted.");
+            return;
+        }
+
+        showSelectionConfirmation(prediction);
+        isTradeActive = true;
+
+        const startPrice = currentPrice;
+        activeTradePrice = startPrice;
+        const tradeColor = prediction === 'up' ? "#00C853" : "#D50000";
+        const entryLineGroup = document.createElementNS(SVG_NS, "g");
+
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute('x1', '0'); line.setAttribute('x2', '350');
+        line.setAttribute('stroke', tradeColor); line.setAttribute('stroke-width', '1.5');
+        line.setAttribute('stroke-dasharray', '4 4');
+
+        const circle = document.createElementNS(SVG_NS, "circle");
+        circle.setAttribute('cx', ACTION_X_POSITION); circle.setAttribute('r', '4');
+        circle.setAttribute('fill', tradeColor);
+
+        entryLineGroup.appendChild(line);
+        entryLineGroup.appendChild(circle);
+        tradeEntryLineContainer.appendChild(entryLineGroup);
+        activeTradeEntryLine = entryLineGroup;
+
+        setTimeout(async () => {
+            const endPrice = currentPrice;
+            const profit = amount * 0.85;
+            let payout = 0;
+
+            if ((prediction === 'up' && endPrice > startPrice) ||
+                (prediction === 'down' && endPrice < startPrice)) {
+                payout = amount + profit;
+                try {
+                    await creditRealBalance(payout);
+                    showTradeFeedback(`Win! +${formatCurrency(payout)}`, 'win');
+                } catch (err) {
+                    console.error(err);
+                    showTradeFeedback("Win recorded, payout sync failed", 'loss');
+                }
+            } else if (endPrice === startPrice) {
+                payout = amount;
+                try {
+                    await creditRealBalance(payout);
+                    showTradeFeedback(`Tie! ${formatCurrency(payout)} returned`, 'win');
+                } catch (err) {
+                    console.error(err);
+                    showTradeFeedback("Tie payout sync failed", 'loss');
+                }
+            } else {
+                showTradeFeedback(`Loss! -${formatCurrency(amount)}`, 'loss');
+            }
+
+            isTradeActive = false;
+            btnUp.disabled = false;
+            btnDown.disabled = false;
+            btnUp.classList.remove('opacity-50');
+            btnDown.classList.remove('opacity-50');
+
+            if (activeTradeEntryLine) activeTradeEntryLine.remove();
+            activeTradeEntryLine = null;
+            activeTradePrice = null;
+        }, tradeTime * 1000);
+    };
+
+    // Keep the game balance synchronized with the user's MAIN Firebase balance.
+    if (!USER_KEY) {
+        console.warn("bd71_user not found.");
+        showTradeFeedback("Open this game from User Panel", "loss");
+    } else {
+        realBalanceRef().on("value", snap => {
+            const value = Number(snap.val() || 0);
+            if (Number.isFinite(value)) {
+                balance = value;
+                updateAllBalanceDisplays();
+                updateControlsDisplay();
+            }
+        }, err => {
+            console.error("Firebase balance listener error:", err);
+            showTradeFeedback("Main balance connection failed", "loss");
+        });
+    }
+
+    btnUp.addEventListener('click', () => placeTrade('up'));
+    btnDown.addEventListener('click', () => placeTrade('down'));
+
+    function showTradeFeedback(message, type) {
+        tradeFeedbackEl.textContent = message;
+        tradeFeedbackEl.className = `trade-feedback ${type} show`;
+        setTimeout(() => { tradeFeedbackEl.classList.remove('show'); }, 2000);
+    }
+
+    const mapPriceToY = (price) => {
+        const priceRange = priceMax - priceMin;
+        if (priceRange <= 0) return CHART_HEIGHT / 2;
+        return CHART_HEIGHT - ((price - priceMin) / priceRange * CHART_HEIGHT);
+    };
+
+    function createCandleElement(candle) {
+        const group = document.createElementNS(SVG_NS, "g");
+        const isGreen = candle.close >= candle.open;
+        const color = isGreen ? "#00C853" : "#D50000";
+        const bodyY = mapPriceToY(Math.max(candle.open, candle.close));
+        const bodyHeight = Math.abs(mapPriceToY(candle.open) - mapPriceToY(candle.close)) || 1;
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", CANDLE_WIDTH / 2); line.setAttribute("x2", CANDLE_WIDTH / 2);
+        line.setAttribute("y1", mapPriceToY(candle.high)); line.setAttribute("y2", mapPriceToY(candle.low));
+        line.setAttribute("stroke", color); line.setAttribute("stroke-width", "1.5");
+        const rect = document.createElementNS(SVG_NS, "rect");
+        rect.setAttribute("y", bodyY); rect.setAttribute("width", CANDLE_WIDTH);
+        rect.setAttribute("height", bodyHeight); rect.setAttribute("fill", color);
+        group.appendChild(line); group.appendChild(rect);
+        return group;
+    }
+
+    const drawChart = (liveCandle, tickProgress) => {
+        if (!chartContentGroup) return;
+        chartContentGroup.innerHTML = '';
+        candlesData.forEach((candle, index) => {
+            const candleEl = createCandleElement(candle);
+            candleEl.setAttribute("transform", `translate(${index * FULL_CANDLE_WIDTH}, 0)`);
+            chartContentGroup.appendChild(candleEl);
+        });
+        if (liveCandle) {
+            const liveCandleEl = createCandleElement(liveCandle);
+            liveCandleEl.setAttribute("transform", `translate(${candlesData.length * FULL_CANDLE_WIDTH}, 0)`);
+            chartContentGroup.appendChild(liveCandleEl);
+        }
+        const scrollOffset = (candlesData.length + tickProgress) * FULL_CANDLE_WIDTH;
+        const translation = -scrollOffset + ACTION_X_POSITION;
+        chartContentGroup.setAttribute("transform", `translate(${translation}, 0)`);
+        
+        const currentY = mapPriceToY(currentPrice);
+        currentPriceLine.querySelectorAll('line').forEach(l => { l.setAttribute('y1', currentY); l.setAttribute('y2', currentY); });
+        currentPriceLine.querySelectorAll('circle').forEach(c => c.setAttribute('cy', currentY));
+    };
+    
+    let currentCandle = null, candleIntervalSeconds = 10, ticksPerSecond = 20, tick = 0;
+
+    const gameLoop = () => {
+        tick++;
+        const volatility = centralPrice * 0.0001; // Adjust volatility based on price
+        if(tick % 2 === 0){
+            priceMomentum += (Math.random() - 0.495) * volatility;
+            priceMomentum *= 0.97;
+            currentPrice += priceMomentum;
+            currentPrice += (centralPrice - currentPrice) * 0.001;
+        }
+        if (!currentCandle) {
+             currentCandle = { open: currentPrice, high: currentPrice, low: currentPrice, close: currentPrice };
+        } else {
+            currentCandle.high = Math.max(currentCandle.high, currentPrice);
+            currentCandle.low = Math.min(currentCandle.low, currentPrice);
+            currentCandle.close = currentPrice;
+        }
+        if (tick >= (candleIntervalSeconds * ticksPerSecond)) {
+            candlesData.push(currentCandle);
+            if (candlesData.length > 50) { candlesData.shift(); }
+            currentCandle = null; tick = 0;
+        }
+        const visibleCandles = candlesData.slice(-VISIBLE_CANDLE_COUNT_FOR_SCALING);
+        const allPrices = visibleCandles.flatMap(c => [c.high, c.low]).concat(currentPrice);
+        const dataMin = Math.min(...allPrices); const dataMax = Math.max(...allPrices);
+        const range = dataMax - dataMin || (centralPrice * 0.01);
+        priceMin = dataMin - range * 0.1; priceMax = dataMax + range * 0.1;
+        
+        if (activeTradeEntryLine && activeTradePrice !== null) {
+            const tradeY = mapPriceToY(activeTradePrice);
+            activeTradeEntryLine.querySelector('line').setAttribute('y1', tradeY);
+            activeTradeEntryLine.querySelector('line').setAttribute('y2', tradeY);
+            activeTradeEntryLine.querySelector('circle').setAttribute('cy', tradeY);
+        }
+
+        const tickProgress = tick / (candleIntervalSeconds * ticksPerSecond);
+        drawChart(currentCandle, tickProgress);
+    };
+
+    function resetChartForNewAsset(newCentralPrice) {
+        centralPrice = newCentralPrice;
+        currentPrice = newCentralPrice;
+        candlesData = [];
+        currentCandle = null;
+        tick = 0;
+        priceMomentum = 0;
+
+        let price = centralPrice;
+        const volatility = centralPrice * 0.005; 
+        for (let i = 0; i < 30; i++) {
+            const open = price;
+            const close = open + (Math.random() - 0.5) * volatility;
+            const high = Math.max(open, close) + Math.random() * (volatility / 2);
+            const low = Math.min(open, close) - Math.random() * (volatility / 2);
+            candlesData.push({ open, high, low, close });
+            price = close;
+        }
+        currentPrice = price;
+    }
+
+    const initializeChart = () => {
+        if(chartInterval) clearInterval(chartInterval);
+        resetChartForNewAsset(65000); // Initial asset is BTC
+        updateAllBalanceDisplays(); 
+        updateControlsDisplay();
+        chartInterval = setInterval(gameLoop, 1000 / ticksPerSecond);
+    };
+
+    initializeChart();
+    
+    // Initial navigation call
+    navigateTo('screen-dashboard');
+});
+</script>
+</body>
+</html>
+
+#https://i.ibb.co/hxtX5kPL/f1f7c9d6a0.jpg

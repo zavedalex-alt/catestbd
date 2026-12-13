@@ -1,0 +1,1234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRM80bet - Admin Panel</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#0d1226;--panel:#141b36;--card:#1b2447;--border:rgba(139,156,255,0.16);--gold:#8b9cff;--orange:#b384ff;--teal:#34d3b0;--red:#ff6b7a;--text:#e9ecfb;--muted:#98a2c8;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:#090d1c;color:var(--text);overflow-x:hidden}
+.hidden{display:none!important}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#090d1c,#141b36)}
+.login-box{background:rgba(20,27,54,0.7);backdrop-filter:blur(15px);padding:35px 30px;border-radius:20px;border:1px solid var(--border);width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,0.6)}
+.login-box .logo{text-align:center;margin-bottom:25px}
+.login-box .logo img{display:block;width:auto;max-width:190px;height:64px;object-fit:contain;margin:0 auto 10px}
+.login-box h1{color:#fff;font-size:22px;text-align:center;margin-bottom:5px}
+.login-box .sub{color:var(--muted);text-align:center;font-size:13px;margin-bottom:25px}
+.field{background:rgba(9,13,28,0.8);border:1px solid #2b3566;border-radius:10px;padding:14px;margin-bottom:15px;display:flex;align-items:center;gap:10px}
+.field i{color:var(--gold)}
+.field input{background:transparent;border:none;color:#fff;width:100%;outline:none;font-size:15px}
+.btn-primary{width:100%;background:linear-gradient(to right,#8b9cff,#b384ff);color:#0b1030;border:none;padding:14px;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+.btn-primary:active{transform:scale(0.98)}
+
+/* LAYOUT */
+#admin-app{display:none;min-height:100vh;flex-direction:row}
+.sidebar{width:230px;background:#090d1c;border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:1000;transition:transform .25s ease}
+.sidebar .brand{padding:20px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar .brand img{display:block;width:auto;max-width:145px;height:30px;object-fit:contain;flex-shrink:0}
+.sidebar .brand span{color:#fff;font-weight:bold;font-size:15px}
+.nav-list{flex:1;overflow-y:auto;padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;color:var(--muted);font-size:14px;cursor:pointer;border-left:3px solid transparent;transition:all .15s}
+.nav-item:hover{background:rgba(139,156,255,0.05);color:#fff}
+.nav-item.active{background:rgba(139,156,255,0.1);color:var(--gold);border-left-color:var(--gold)}
+.nav-item i{width:20px;text-align:center}
+.nav-item .badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:bold}
+.sidebar-footer{padding:15px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;text-align:center}
+
+.main-content{margin-left:230px;flex:1;min-height:100vh;background:#090d1c}
+.topbar{background:rgba(9,13,28,0.95);backdrop-filter:blur(10px);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500}
+.topbar .left{display:flex;align-items:center;gap:15px}
+.topbar .menu-btn{display:none;background:transparent;border:none;color:var(--gold);font-size:20px;cursor:pointer}
+.topbar h2{color:#fff;font-size:18px}
+.topbar .right{display:flex;align-items:center;gap:12px}
+.topbar .admin-tag{background:rgba(139,156,255,0.1);color:var(--gold);font-size:12px;padding:5px 12px;border-radius:15px;font-weight:bold;border:1px solid rgba(139,156,255,0.3)}
+.topbar .logout-btn{background:var(--red);color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:bold}
+
+.content{padding:20px}
+
+/* CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-bottom:22px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(139,156,255,0.15),transparent 70%);border-radius:50%}
+.stat-card .icon{width:42px;height:42px;border-radius:10px;background:rgba(139,156,255,0.15);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.stat-card .label{color:var(--muted);font-size:12px;margin-bottom:5px}
+.stat-card .value{color:#fff;font-size:22px;font-weight:bold}
+.stat-card.green .icon{background:rgba(52,211,176,0.15);color:var(--teal)}
+.stat-card.red .icon{background:rgba(255,107,122,0.15);color:var(--red)}
+.stat-card.blue .icon{background:rgba(93,178,255,0.15);color:#5db2ff}
+
+/* TABLE/CARD SECTIONS */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:20px}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;flex-wrap:wrap;gap:10px}
+.panel-header h3{color:#fff;font-size:16px;display:flex;align-items:center;gap:8px}
+.panel-header h3 i{color:var(--gold)}
+.panel-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sm{background:var(--gold);color:#0b1030;border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer}
+.btn-sm.outline{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn-sm.danger{background:var(--red);color:#fff}
+.btn-sm.teal{background:var(--teal);color:#fff}
+.btn-sm:active{transform:scale(0.97)}
+
+.search-box{background:rgba(9,13,28,0.7);border:1px solid #2b3566;border-radius:10px;padding:9px 12px;color:#fff;outline:none;font-size:13px;min-width:220px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead{background:rgba(9,13,28,0.7)}
+th{text-align:left;padding:12px 15px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;white-space:nowrap}
+td{padding:12px 15px;color:#fff;font-size:13.5px;border-top:1px solid var(--border);vertical-align:middle}
+tbody tr:hover{background:rgba(139,156,255,0.03)}
+.actions-cell{display:flex;gap:6px;flex-wrap:wrap}
+.actions-cell button{padding:5px 10px;border-radius:6px;font-size:11.5px;font-weight:bold;border:none;cursor:pointer}
+.actions-cell .approve{background:var(--teal);color:#fff}
+.actions-cell .reject{background:var(--red);color:#fff}
+.actions-cell .edit{background:var(--gold);color:#0b1030}
+.actions-cell .delete{background:#444;color:#fff}
+.actions-cell .view{background:#5db2ff;color:#fff}
+
+.pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:bold;text-transform:uppercase}
+.pill.pending{background:rgba(139,156,255,0.15);color:var(--gold)}
+.pill.approved{background:rgba(52,211,176,0.15);color:var(--teal)}
+.pill.rejected{background:rgba(255,107,122,0.15);color:var(--red)}
+
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty i{font-size:50px;color:#2b3566;margin-bottom:12px;display:block}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:16px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{color:#fff;font-size:16px}
+.modal-header .close{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+.modal-body{padding:20px}
+.modal-body label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px;margin-top:12px}
+.modal-body label:first-child{margin-top:0}
+.modal-body input,.modal-body select,.modal-body textarea{width:100%;background:rgba(9,13,28,0.8);border:1px solid #2b3566;border-radius:9px;padding:11px 13px;color:#fff;outline:none;font-size:14px;font-family:inherit}
+.modal-body textarea{resize:vertical;min-height:70px}
+.modal-footer{padding:15px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.modal-footer button{padding:10px 20px;border-radius:9px;font-weight:bold;font-size:14px;border:none;cursor:pointer}
+.modal-footer .cancel{background:#333;color:#ccc}
+.modal-footer .save{background:linear-gradient(to right,#8b9cff,#b384ff);color:#333}
+
+/* TOAST */
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);color:#fff;padding:12px 24px;border-radius:25px;font-size:14px;z-index:9999;display:none;border:1px solid rgba(255,255,255,0.15)}
+#toast.show{display:block;animation:toastAnim .3s ease-out}
+@keyframes toastAnim{from{opacity:0;transform:translate(-50%,15px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast.success{background:#1f8f5f}
+.toast.error{background:#a02525}
+
+/* Section wrapper */
+.section{display:none}
+.section.active{display:block}
+
+/* Mobile: layout-only overrides; all existing admin actions remain unchanged */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);width:min(280px,85vw);max-width:100%;}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0;width:100%;min-width:0}
+  .topbar .menu-btn{display:block;flex:0 0 auto}
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:900;display:none}
+  .backdrop.show{display:block}
+  .content{padding:15px}
+  .topbar{padding:11px 14px;gap:10px}
+  .topbar .left{gap:10px;min-width:0}
+  .topbar h2{font-size:16px;overflow-wrap:anywhere}
+  .topbar .right{gap:7px;flex-shrink:0}
+  .topbar .admin-tag{font-size:11px;padding:5px 8px}
+  .topbar .logout-btn{padding:7px 9px;font-size:12px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat-card{padding:14px;min-width:0}
+  .stat-card .value{font-size:19px;overflow-wrap:anywhere}
+  .panel{padding:14px}
+  .panel-header{align-items:flex-start}
+  .panel-actions{max-width:100%}
+  .search-box{min-width:0;width:100%;max-width:100%}
+  .table-wrap{max-width:100%;-webkit-overflow-scrolling:touch}
+  .modal-overlay{padding:10px;align-items:center}
+  .modal{max-height:calc(100dvh - 20px)}
+  .modal-body{padding:16px}
+}
+@media(max-width:480px){
+  .content{padding:10px}
+  .topbar{padding:10px}
+  .topbar .admin-tag{display:none}
+  .topbar h2{font-size:15px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat-card{padding:11px;border-radius:11px}
+  .stat-card .value{font-size:17px}
+  .stat-card .icon{width:36px;height:36px;font-size:16px}
+  .panel{padding:11px;border-radius:11px}
+  .panel-header h3{font-size:14px}
+  .panel-actions{width:100%}
+  .panel-actions .btn-sm{flex:1}
+  .modal-footer{padding:12px;gap:8px}
+  .modal-footer button{padding:10px 13px;flex:1}
+  .login-box{padding:28px 20px}
+}
+@media(max-width:340px){
+  .stat-grid{grid-template-columns:minmax(0,1fr)}
+  .topbar .logout-btn{padding:7px;font-size:11px}
+}
+
+/* DEVELOPER */
+.dev-card{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,rgba(139,156,255,.14),rgba(179,132,255,.10));border:1px solid var(--border);border-radius:16px;padding:22px}
+.dev-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));color:#0b1030;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dev-card h4{color:#fff;font-size:20px;margin-bottom:4px}
+.dev-card p{color:var(--muted);font-size:13px}
+.dev-track{margin-top:18px;border-left:2px solid var(--border);padding-left:18px}
+.dev-step{position:relative;padding:0 0 18px}
+.dev-step::before{content:'';position:absolute;left:-24px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(139,156,255,.18)}
+.dev-step b{color:#fff;font-size:14px;display:block}
+.dev-step span{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo"><img src="https://iili.io/nV7szj1.png" alt="BRM80bet Logo" onerror="this.style.display='none'"></div>
+    <h1>BRM80bet Admin</h1>
+    <div class="sub">Admin Panel Login</div>
+    <div class="field"><i class="fas fa-user"></i><input type="text" id="admin-user" placeholder="Username" autocomplete="username"></div>
+    <div class="field"><i class="fas fa-lock"></i><input type="password" id="admin-pass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <button class="btn-primary" onclick="adminLogin()"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:18px">Default: admin / admin123</div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+  <div class="backdrop" id="backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img src="https://iili.io/nV7szj1.png" alt="BRM80bet Logo" onerror="this.style.display='none'"><span>BRM80bet Admin</span></div>
+    <nav class="nav-list">
+      <div class="nav-item active" data-tab="dashboard" onclick="switchSection('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</div>
+      <div class="nav-item" data-tab="users" onclick="switchSection('users')"><i class="fas fa-users"></i> Users</div>
+      <div class="nav-item" data-tab="deposits" onclick="switchSection('deposits')"><i class="fas fa-arrow-down"></i> Deposits <span class="badge hidden" id="badge-deposits">0</span></div>
+      <div class="nav-item" data-tab="withdrawals" onclick="switchSection('withdrawals')"><i class="fas fa-arrow-up"></i> Withdrawals <span class="badge hidden" id="badge-withdrawals">0</span></div>
+      <div class="nav-item" data-tab="banners" onclick="switchSection('banners')"><i class="fas fa-images"></i> Banners</div>
+      <div class="nav-item" data-tab="games" onclick="switchSection('games')"><i class="fas fa-gamepad"></i> Games</div>
+      <div class="nav-item" data-tab="jackpot" onclick="switchSection('jackpot')"><i class="fas fa-coins"></i> Jackpot</div>
+      <div class="nav-item" data-tab="codes" onclick="switchSection('codes')"><i class="fas fa-gift"></i> Gift Codes</div>
+      <div class="nav-item" data-tab="support" onclick="switchSection('support')"><i class="fas fa-headset"></i> Support Links</div>
+      <div class="nav-item" data-tab="avatars" onclick="switchSection('avatars')"><i class="fas fa-user-circle"></i> Profile Pictures</div>
+      <div class="nav-item" data-tab="autopay" onclick="switchSection('autopay')"><i class="fas fa-bolt"></i> Auto Pay</div>
+      <div class="nav-item" data-tab="settings" onclick="switchSection('settings')"><i class="fas fa-cog"></i> Settings</div>
+      <div class="nav-item" data-tab="developer" onclick="switchSection('developer')"><i class="fas fa-code"></i> Developer</div>
+    </nav>
+    <div class="sidebar-footer">Developed by <b style="color:var(--gold)">Badal</b></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="left">
+        <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <h2 id="page-title">Dashboard</h2>
+      </div>
+      <div class="right">
+        <span class="admin-tag"><i class="fas fa-user-shield"></i> Admin</span>
+        <button class="logout-btn" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section class="section active" id="sec-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="icon"><i class="fas fa-users"></i></div><div class="label">Total Users</div><div class="value" id="st-users">0</div></div>
+          <div class="stat-card green"><div class="icon"><i class="fas fa-wallet"></i></div><div class="label">Total Balance</div><div class="value" id="st-balance">৳0</div></div>
+          <div class="stat-card"><div class="icon"><i class="fas fa-arrow-down"></i></div><div class="label">Deposits Today</div><div class="value" id="st-dep-today">৳0</div></div>
+          <div class="stat-card red"><div class="icon"><i class="fas fa-clock"></i></div><div class="label">Pending Deposits</div><div class="value" id="st-pending-dep">0</div></div>
+          <div class="stat-card red"><div class="icon"><i class="fas fa-clock"></i></div><div class="label">Pending Withdrawals</div><div class="value" id="st-pending-wd">0</div></div>
+          <div class="stat-card blue"><div class="icon"><i class="fas fa-arrow-up"></i></div><div class="label">Withdrawals Today</div><div class="value" id="st-wd-today">৳0</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-bolt"></i> Quick Actions</h3></div>
+          <div class="panel-actions">
+            <button class="btn-sm" onclick="switchSection('banners')"><i class="fas fa-plus"></i> Add Banner</button>
+            <button class="btn-sm teal" onclick="switchSection('games')"><i class="fas fa-plus"></i> Add Game</button>
+            <button class="btn-sm outline" onclick="switchSection('codes')"><i class="fas fa-gift"></i> Create Gift Code</button>
+            <button class="btn-sm outline" onclick="switchSection('jackpot')"><i class="fas fa-coins"></i> Set Jackpot</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-history"></i> Recent Pending Deposits</h3><button class="btn-sm outline" onclick="switchSection('deposits')">View All</button></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>User</th><th>Method</th><th>Amount</th><th>Txn ID</th><th>Time</th></tr></thead>
+            <tbody id="recent-deposits"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section class="section" id="sec-users">
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fas fa-users"></i> User Management</h3>
+            <input class="search-box" id="user-search" placeholder="Search by phone or UID..." oninput="filterUsers()">
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Phone</th><th>UID</th><th>Balance</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="users-tbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEPOSITS -->
+      <section class="section" id="sec-deposits">
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fas fa-arrow-down"></i> Deposit Requests</h3>
+            <div class="panel-actions">
+              <button class="btn-sm outline" onclick="filterDeposits('all')">All</button>
+              <button class="btn-sm outline" onclick="filterDeposits('pending')">Pending</button>
+              <button class="btn-sm outline" onclick="filterDeposits('approved')">Approved</button>
+              <button class="btn-sm outline" onclick="filterDeposits('rejected')">Rejected</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>User</th><th>Method</th><th>Channel</th><th>Amount</th><th>Txn ID</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="deposits-tbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- WITHDRAWALS -->
+      <section class="section" id="sec-withdrawals">
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fas fa-arrow-up"></i> Withdrawal Requests</h3>
+            <div class="panel-actions">
+              <button class="btn-sm outline" onclick="filterWithdrawals('all')">All</button>
+              <button class="btn-sm outline" onclick="filterWithdrawals('pending')">Pending</button>
+              <button class="btn-sm outline" onclick="filterWithdrawals('approved')">Approved</button>
+              <button class="btn-sm outline" onclick="filterWithdrawals('rejected')">Rejected</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>User</th><th>Method</th><th>Wallet</th><th>Name</th><th>Amount</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="withdrawals-tbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BANNERS -->
+      <section class="section" id="sec-banners">
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fas fa-images"></i> Banner Management</h3>
+            <button class="btn-sm" onclick="openBannerModal()"><i class="fas fa-plus"></i> Add Banner</button>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>#</th><th>Preview</th><th>Image URL</th><th>Actions</th></tr></thead>
+            <tbody id="banners-tbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAMES -->
+      <section class="section" id="sec-games">
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fas fa-gamepad"></i> Games Management</h3>
+            <button class="btn-sm" onclick="openGameModal()"><i class="fas fa-plus"></i> Add Game</button>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Preview</th><th>Name</th><th>Category</th><th>URL</th><th>Actions</th></tr></thead>
+            <tbody id="games-tbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- JACKPOT -->
+      <section class="section" id="sec-jackpot">
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-coins"></i> Jackpot Amount</h3></div>
+          <label style="color:var(--muted);font-size:13px">Current Jackpot Amount (৳)</label>
+          <div class="field" style="margin-top:8px"><i class="fas fa-coins"></i><input type="number" id="jackpot-input" step="0.01" placeholder="e.g. 117142873.67"></div>
+          <button class="btn-primary" style="max-width:200px;margin-top:10px" onclick="saveJackpot()"><i class="fas fa-save"></i> Save Jackpot</button>
+          <div style="margin-top:20px;padding:15px;background:rgba(9,13,28,0.5);border-radius:10px;color:var(--muted);font-size:13px">
+            <i class="fas fa-info-circle" style="color:var(--gold)"></i> This value will be reflected in the user app's home page in real-time.
+          </div>
+        </div>
+      </section>
+
+      <!-- CODES -->
+      <section class="section" id="sec-codes">
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fas fa-gift"></i> Gift Codes</h3>
+            <button class="btn-sm" onclick="openCodeModal()"><i class="fas fa-plus"></i> Create Code</button>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Code</th><th>Amount</th><th>Active</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="codes-tbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPPORT -->
+      <section class="section" id="sec-support">
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-headset"></i> Support Links</h3></div>
+          <div style="max-width:520px">
+            <label style="color:var(--muted);font-size:13px">WhatsApp Link</label>
+            <div class="field" style="margin-top:6px"><i class="fab fa-whatsapp" style="color:#25D366"></i><input type="text" id="sup-whatsapp" placeholder="https://wa.me/8801XXXXXXXXX"></div>
+            <label style="color:var(--muted);font-size:13px">Facebook Link</label>
+            <div class="field" style="margin-top:6px"><i class="fab fa-facebook" style="color:#1877F2"></i><input type="text" id="sup-facebook" placeholder="https://facebook.com/yourpage"></div>
+            <label style="color:var(--muted);font-size:13px">Telegram Link</label>
+            <div class="field" style="margin-top:6px"><i class="fab fa-telegram" style="color:#0088cc"></i><input type="text" id="sup-telegram" placeholder="https://t.me/yourchannel"></div>
+            <label style="color:var(--muted);font-size:13px">Main Support Icon Image URL (optional)</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-image"></i><input type="url" id="sup-icon-url" placeholder="https://example.com/support-icon.png"></div>
+            <button class="btn-primary" style="max-width:200px;margin-top:15px" onclick="saveSupport()"><i class="fas fa-save"></i> Save Links</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-avatars"><div class="panel"><div class="panel-header"><h3><i class="fas fa-user-circle"></i> Profile Picture Library</h3></div><p style="color:var(--muted);font-size:13px;margin-bottom:12px">Add picture image URLs for users to choose.</p><div class="field"><i class="fas fa-link"></i><input type="url" id="avatar-url-input" placeholder="https://example.com/profile.png"></div><button class="btn-primary" onclick="addProfileAvatar()">Add Picture URL</button><div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Preview</th><th>Image URL</th><th>Action</th></tr></thead><tbody id="profile-avatars-tbody"></tbody></table></div></div></section>
+      <!-- AUTO PAY -->
+      <section class="section" id="sec-autopay">
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-bolt"></i> Auto Pay Controls</h3><span class="pill pending" id="autopay-status-badge">Loading</span></div>
+          <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:16px">এখান থেকে ইউজার অ্যাপের ডিপোজিট মোড নির্বাচন করুন। Auto mode-এ SMS reader অ্যাপের XNXANIKPAY ডেটা যাচাই করে সার্ভার-সাইডে ক্রেডিট করা উচিত। Manual mode-এ ইউজারের Submit Deposit অনুরোধ Deposits তালিকায় আসবে এবং Admin অনুমোদন দিলে ব্যালেন্স যোগ হবে।</p>
+          <div style="max-width:620px">
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;background:rgba(9,13,28,.55);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;color:#fff;font-weight:700"><input type="checkbox" id="autopay-enabled" style="width:19px;height:19px;accent-color:var(--teal)"> Enable Auto Pay lookup in User App</label>
+            <label style="display:block;color:var(--muted);font-size:13px;margin-bottom:6px">Deposit Processing Mode</label>
+            <select id="payment-processing-mode" style="width:100%;background:rgba(9,13,28,.8);border:1px solid #2b3566;border-radius:9px;padding:12px;color:#fff;font-size:14px">
+              <option value="manual">Manual — Admin approval required</option>
+              <option value="auto">Auto — verify transaction and credit automatically</option>
+            </select>
+            <p style="color:var(--muted);font-size:12px;line-height:1.5;margin-top:9px">Auto Pay Enable এবং Processing Mode দুটোই User App-এ একই settings (Firebase) থেকে পড়তে হবে। শুধু ক্লায়েন্ট-সাইড সেটিংস দিয়ে প্রকৃত নিরাপদ ক্রেডিট নিশ্চিত হয় না।</p>
+            <button class="btn-primary" style="max-width:260px;margin-top:15px" onclick="saveAutoPaySettings()"><i class="fas fa-save"></i> Save Auto Pay Settings</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-database"></i> SMS Reader Transactions (XNXANIKPAY)</h3><button class="btn-sm outline" onclick="loadAutoPayData()"><i class="fas fa-sync"></i> Refresh</button></div>
+          <p style="color:var(--muted);font-size:12px;margin-bottom:12px">Firebase-এর XNXANIKPAY ফিল্ড থেকে পাওয়া রেকর্ড।</p>
+          <div class="table-wrap"><table><thead><tr><th>Agent</th><th>Amount</th><th>Txn ID</th><th>Type</th><th>Record Key</th></tr></thead><tbody id="autopay-source-tbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-shield-alt"></i> Used Transaction IDs</h3></div>
+          <p style="color:var(--muted);font-size:12px;margin-bottom:12px">যে Txn ID দিয়ে ডিপোজিট সম্পন্ন হয়েছে, সেগুলো এখানে দেখানোর জন্য User App/বিশ্বস্ত সার্ভারকে autoPay/usedTxids-এ রেকর্ড রাখতে হবে।</p>
+          <div class="table-wrap"><table><thead><tr><th>Txn ID</th><th>User</th><th>Amount</th><th>Method</th><th>Used At</th></tr></thead><tbody id="autopay-used-tbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <!-- DEVELOPER -->
+      <section class="section" id="sec-developer">
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-code"></i> Developer Track</h3></div>
+          <div class="dev-card">
+            <div class="dev-avatar">B</div>
+            <div><h4>Badal</h4><p>Lead Developer</p></div>
+          </div>
+          <div class="dev-track">
+            <div class="dev-step"><b>Admin panel</b><span>Built and maintained by Badal</span></div>
+            <div class="dev-step"><b>Payments &amp; Auto Pay</b><span>Developer: Badal</span></div>
+            <div class="dev-step"><b>Games, banners &amp; settings</b><span>Developer: Badal</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-settings">
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-mobile-alt"></i> App Download Bar</h3></div>
+          <div style="max-width:620px">
+            <label style="color:var(--muted);font-size:13px">App Name</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-font"></i><input type="text" id="appdl-name" placeholder="e.g. BRM80bet App"></div>
+            <label style="color:var(--muted);font-size:13px">App Image URL</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-image"></i><input type="url" id="appdl-image" placeholder="https://example.com/app-image.png"></div>
+            <label style="color:var(--muted);font-size:13px">App Download URL</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-download"></i><input type="url" id="appdl-link" placeholder="https://example.com/app.apk"></div>
+            <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-top:12px"><input type="checkbox" id="appdl-enabled" checked style="width:16px;height:16px"> Show app download bar to users</label>
+            <button class="btn-primary" style="max-width:240px;margin-top:15px" onclick="saveAppDownload()"><i class="fas fa-save"></i> Save App Download</button>
+            <p style="color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5">The bar appears as a thin line at the very top of the user site. It stays visible until a user taps �. A changed app name/image/link can show it again.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-image"></i> Home Main Banner</h3></div>
+          <div style="max-width:620px">
+            <label style="color:var(--muted);font-size:13px">Home first image URL</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-image"></i><input type="url" id="home-banner-url" placeholder="https://example.com/banner.jpg"></div>
+            <button class="btn-primary" style="max-width:240px;margin-top:15px" onclick="saveHomeBanner()"><i class="fas fa-save"></i> Save Home Banner</button>
+            <p style="color:var(--muted);font-size:12px;margin-top:10px">This URL replaces the first banner at the top of the User App home page.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-qrcode"></i> Download QR Code Image</h3></div>
+          <div style="max-width:620px">
+            <label style="color:var(--muted);font-size:13px">QR Code Image URL</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-link"></i><input type="url" id="download-qr-url" placeholder="https://example.com/qr-code.png"></div>
+            <button class="btn-primary" style="max-width:240px;margin-top:15px" onclick="saveDownloadQr()"><i class="fas fa-save"></i> Save QR Image</button>
+            <p style="color:var(--muted);font-size:12px;margin-top:10px">Users can view the image by tapping “Download QR Code” in the User App.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-th-large"></i> Member Center Function Controls</h3></div>
+          <p style="color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 14px">এখান থেকে Member Center-এর প্রতিটি আইটেম চালু/বন্ধ ও নাম পরিবর্তন করুন। Support/Customer Service-এ আপনার সাপোর্ট পেজের HTTPS লিংক দিন; App Download-এ APK ডাউনলোড লিংক দিন। Wallet-এর লিংক লাগবে না—এটি সরাসরি Deposit পেজ খুলবে। Deposit Record, Withdrawal Record, Invite, Rebate, Gifts, Logout-এর মতো অ্যাপের নিজস্ব ফাংশনের URL ফাঁকা রাখুন, তাহলে সেগুলো আগের মতো কাজ করবে।</p>
+          <div id="member-functions-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div>
+          <button class="btn-primary" style="max-width:240px;margin-top:16px" onclick="saveMemberFunctionSettings()"><i class="fas fa-save"></i> Save Member Functions</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3><i class="fas fa-user-shield"></i> Admin Credentials</h3></div>
+          <div style="max-width:520px">
+            <label style="color:var(--muted);font-size:13px">Username</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-user"></i><input type="text" id="set-user" placeholder="admin"></div>
+            <label style="color:var(--muted);font-size:13px">New Password</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-lock"></i><input type="password" id="set-pass" placeholder="New password (min 4 chars)"></div>
+            <label style="color:var(--muted);font-size:13px">Confirm New Password</label>
+            <div class="field" style="margin-top:6px"><i class="fas fa-lock"></i><input type="password" id="set-pass2" placeholder="Confirm new password"></div>
+            <button class="btn-primary" style="max-width:220px;margin-top:15px" onclick="saveAdminCreds()"><i class="fas fa-save"></i> Update Credentials</button>
+            <div style="margin-top:20px;padding:12px;background:rgba(255,107,122,0.1);border:1px solid rgba(255,107,122,0.3);border-radius:10px;color:#ff9b9b;font-size:12.5px">
+              <i class="fas fa-exclamation-triangle"></i> Keep your credentials safe. Anyone with admin access can control user funds.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODAL: BANNER -->
+<div id="modal-banner" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modal-banner-title">Add Banner</h3><button class="close" onclick="closeModal('modal-banner')">&times;</button></div>
+    <div class="modal-body">
+      <label>Image URL</label>
+      <input type="text" id="banner-url" placeholder="https://...">
+      <label>Sort Order (optional)</label>
+      <input type="number" id="banner-order" placeholder="0">
+    </div>
+    <div class="modal-footer">
+      <button class="cancel" onclick="closeModal('modal-banner')">Cancel</button>
+      <button class="save" onclick="saveBanner()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GAME -->
+<div id="modal-game" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modal-game-title">Add Game</h3><button class="close" onclick="closeModal('modal-game')">&times;</button></div>
+    <div class="modal-body">
+      <label>Game Name</label>
+      <input type="text" id="game-name" placeholder="e.g. Fortune Tiger">
+      <label>Category</label>
+      <select id="game-category"><option value="HOT GAMES">HOT GAMES</option><option value="SLOTS">SLOTS</option></select>
+      <label>Image URL</label>
+      <input type="text" id="game-image" placeholder="https://...">
+      <label>Game URL</label>
+      <input type="text" id="game-url" placeholder="https://game-provider.com/play">
+    </div>
+    <div class="modal-footer">
+      <button class="cancel" onclick="closeModal('modal-game')">Cancel</button>
+      <button class="save" onclick="saveGame()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CODE -->
+<div id="modal-code" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3>Create Gift Code</h3><button class="close" onclick="closeModal('modal-code')">&times;</button></div>
+    <div class="modal-body">
+      <label>Code (uppercase, unique)</label>
+      <input type="text" id="code-value" placeholder="e.g. WELCOME50" style="text-transform:uppercase">
+      <label>Amount (৳)</label>
+      <input type="number" id="code-amount" placeholder="e.g. 50">
+      <label>Active</label>
+      <select id="code-active"><option value="true">Yes</option><option value="false">No</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel" onclick="closeModal('modal-code')">Cancel</button>
+      <button class="save" onclick="saveCode()"><i class="fas fa-save"></i> Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT USER -->
+<div id="modal-user" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3>Edit User</h3><button class="close" onclick="closeModal('modal-user')">&times;</button></div>
+    <div class="modal-body">
+      <label>Phone</label>
+      <input type="text" id="user-phone" disabled>
+      <label>UID</label>
+      <input type="text" id="user-uid" disabled>
+      <label>Balance (৳)</label>
+      <input type="number" id="user-balance" step="0.01">
+      <label>Banned</label>
+      <select id="user-banned"><option value="false">No</option><option value="true">Yes</option></select>
+      <label>New Password (leave blank to keep)</label>
+      <input type="text" id="user-password" placeholder="Enter new password">
+    </div>
+    <div class="modal-footer">
+      <button class="cancel" onclick="closeModal('modal-user')">Cancel</button>
+      <button class="save" onclick="saveUser()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ===== Firebase Realtime Database ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDwgBDdKU9h-oofQe0V9bd4MhGOMIpDbe4",
+  authDomain: "badolvai-44307.firebaseapp.com",
+  databaseURL: "https://badolvai-44307-default-rtdb.firebaseio.com",
+  projectId: "badolvai-44307",
+  storageBucket: "badolvai-44307.firebasestorage.app",
+  messagingSenderId: "630452808",
+  appId: "1:630452808:web:dea019637db0ca90aade7d",
+  measurementId: "G-RQCBSY5NM0"
+};
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+</script>
+<script>
+/* ADVANCED GAME SYSTEM ADMIN */
+const DEF_GAME_IMGS=['https://iili.io/n9HTKiB.png','https://iili.io/n9HuHgt.png','https://iili.io/n9HucBV.png','https://iili.io/n9HYlJS.png','https://iili.io/n9HY61R.png','https://iili.io/n9HaHrl.png'];
+function escapeHtml2(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function nextAdminGameKey(){
+  let n=0;
+  Object.keys(allAdminGames||{}).forEach(k=>{
+    const m=String(k).match(/^game_(\d+)$/);
+    if(m)n=Math.max(n,Number(m[1])||0);
+  });
+  let key='game_'+(n+1);
+  while(Object.prototype.hasOwnProperty.call(allAdminGames||{},key)) key='game_'+(++n+1);
+  return key;
+}
+function renderAdminGames(){
+  const tb=document.getElementById('games-tbody');
+  if(!tb)return;
+  const entries=Object.entries(allAdminGames||{}).sort((a,b)=>{
+    const na=Number((String(a[0]).match(/(\d+)$/)||[])[1]||0);
+    const nb=Number((String(b[0]).match(/(\d+)$/)||[])[1]||0);
+    return na-nb || String(a[0]).localeCompare(String(b[0]));
+  });
+  if(!entries.length){
+    tb.innerHTML='<tr><td colspan="5" class="empty"><i class="fas fa-gamepad"></i>No games yet. Click "Add Game".</td></tr>';
+    return;
+  }
+  tb.innerHTML=entries.map(([id,g])=>{
+    g=g||{};
+    const live=g.active===true && !!((g.url&&String(g.url).trim())||(g.code&&String(g.code).trim()));
+    const safeId=String(id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<tr>
+      <td><img src="${esc(g.image||g.imageUrl||DEF_GAME_IMGS[0])}" style="width:60px;height:45px;object-fit:cover;border-radius:6px" onerror="this.style.opacity=.2"></td>
+      <td><strong>${esc(g.title||g.name||'Untitled')}</strong><div style="font-size:11px;color:var(--muted);margin-top:4px">${esc(id)}</div></td>
+      <td><span class="pill ${live?'approved':'rejected'}">${esc(g.category||'HOT GAMES')}</span><div style="font-size:10px;margin-top:4px">${live?'ACTIVE':'INACTIVE'}</div></td>
+      <td style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.url||g.gameUrl||(g.code||g.htmlCode?'[HTML Code]':'-'))}</td>
+      <td class="actions-cell">
+        <button class="edit" onclick="openGameModal('${safeId}')"><i class="fas fa-edit"></i></button>
+        <button class="view" onclick="previewAdminGame('${safeId}')"><i class="fas fa-eye"></i></button>
+        <button class="delete" onclick="deleteAdminGame('${safeId}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function openGameModal(id){
+  const g=id?(allAdminGames[id]||{}):{};
+  let m=document.getElementById('modal-advanced-game');
+  if(!m){
+    m=document.createElement('div');
+    m.id='modal-advanced-game';
+    m.className='modal-overlay hidden';
+    m.innerHTML=`<div class="modal" style="max-width:640px">
+      <div class="modal-header"><h3 id="agm-title">Add Game</h3><button class="close" onclick="closeModal('modal-advanced-game')">&times;</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="agm-id">
+        <label>Game Name</label><input id="agm-title-input" placeholder="Game name">
+        <label>Category</label><input id="agm-cat" list="agm-cat-list" placeholder="HOT GAMES">
+        <datalist id="agm-cat-list"><option value="HOT GAMES"><option value="SLOTS"><option value="LIVE"><option value="FISHING"><option value="CARD GAMES"></datalist>
+        <label>Image URL</label><input id="agm-img" placeholder="https://...">
+        <label>Game URL (optional if HTML code is provided)</label><input id="agm-url" type="url" placeholder="https://...">
+        <label>HTML Code (optional if URL is provided)</label><textarea id="agm-code" rows="10" style="font-family:monospace;min-height:180px" placeholder="Complete HTML source"></textarea>
+        <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="agm-active" style="width:16px"> Game Active (ON)</label>
+      </div>
+      <div class="modal-footer"><button class="cancel" onclick="closeModal('modal-advanced-game')">Cancel</button><button class="save" id="agm-save-btn" onclick="saveAdminGame()">Save Game</button></div>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  document.getElementById('agm-title').innerText=id?'Edit Game':'Add Game';
+  document.getElementById('agm-id').value=id||'';
+  document.getElementById('agm-title-input').value=g.title||g.name||'';
+  document.getElementById('agm-cat').value=g.category||'HOT GAMES';
+  document.getElementById('agm-img').value=g.image||g.imageUrl||'';
+  document.getElementById('agm-url').value=g.url||g.gameUrl||'';
+  document.getElementById('agm-code').value=g.code||g.htmlCode||'';
+  document.getElementById('agm-active').checked=g.active===true;
+  m.classList.remove('hidden');
+}
+function saveAdminGame(){
+  const id=(document.getElementById('agm-id').value||'').trim();
+  const title=document.getElementById('agm-title-input').value.trim();
+  const category=document.getElementById('agm-cat').value.trim()||'HOT GAMES';
+  const image=document.getElementById('agm-img').value.trim();
+  const url=document.getElementById('agm-url').value.trim();
+  const code=document.getElementById('agm-code').value;
+  const active=document.getElementById('agm-active').checked;
+  if(!title)return toast('Game name is required','error');
+  if(active&&!url&&!code.trim())return toast('Active game needs a Game URL or HTML code','error');
+  const finalImage=image||DEF_GAME_IMGS[0];
+  const payload={active,title,category,image:finalImage,url,code};
+  const key=id||nextAdminGameKey();
+  const btn=document.getElementById('agm-save-btn');
+  if(btn){btn.disabled=true;btn.textContent='Saving...';}
+  db.ref('admin_games/'+key).set(payload).then(()=>{
+    closeModal('modal-advanced-game');
+    toast('Game saved successfully','success');
+  }).catch(e=>{
+    toast('Save failed: '+(e&&e.message?e.message:'Server error'),'error');
+  }).finally(()=>{
+    if(btn){btn.disabled=false;btn.textContent='Save Game';}
+  });
+}
+function deleteAdminGame(id){
+  const g=allAdminGames[id]||{};
+  if(!confirm('Delete game "'+(g.title||id)+'"?'))return;
+  db.ref('admin_games/'+id).remove().then(()=>toast('Game deleted','success')).catch(e=>toast('Delete failed: '+e.message,'error'));
+}
+
+function previewAdminGame(id){
+  const g=allAdminGames[id]||{};
+  const w=window.open('about:blank','_blank');
+  if(!w)return toast('Allow pop-ups to preview','error');
+  const code=g.code||g.htmlCode||'';
+  const url=g.url||g.gameUrl||'';
+  if(code){w.document.open();w.document.write(code);w.document.close();}
+  else if(url)w.location.href=url;
+  else{w.close();toast('Game URL or HTML code required','error');}
+}
+</script>
+<script>
+const db = firebase.database();
+
+const DEFAULT_ADMIN = { username: 'admin', password: 'admin123' };
+let allUsers = {}, allDeposits = {}, allWithdrawals = {}, allBanners = {}, allGames = {}, allCodes = {}; let allAdminGames = {};
+let depositFilter = 'all', withdrawalFilter = 'all';
+let editingBannerId = null, editingGameId = null, editingUserId = null;
+let usersListener = null, depositsListener = null, withdrawalsListener = null;
+
+/* ============ UTILS ============ */
+function toast(msg, type=''){const t=document.getElementById('toast');t.innerText=msg;t.className='show '+type;setTimeout(()=>t.className='',2200);}
+function fmt(n){return '৳'+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function timeAgo(iso){if(!iso)return '-';const d=new Date(iso);return d.toLocaleString();}
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+/* ============ SIDEBAR ============ */
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('backdrop').classList.toggle('show');
+}
+
+/* ============ AUTH ============ */
+function adminLogin(){
+  const u = document.getElementById('admin-user').value.trim();
+  const p = document.getElementById('admin-pass').value.trim();
+  if(!u||!p) return toast('Enter username and password','error');
+  db.ref('admin/credentials').once('value').then(snap=>{
+    const c = snap.val() || DEFAULT_ADMIN;
+    if(String(c.username)===u && String(c.password)===p){
+      sessionStorage.setItem('bd111_admin','1');
+      enterAdmin();
+    } else toast('Invalid credentials','error');
+  }).catch(err=>toast('Login error: '+err.message,'error'));
+}
+function adminLogout(){
+  sessionStorage.removeItem('bd111_admin');
+  if(usersListener) db.ref('users').off('value', usersListener);
+  if(depositsListener) db.ref('deposits').off('value', depositsListener);
+  if(withdrawalsListener) db.ref('withdrawals').off('value', withdrawalsListener);
+  location.reload();
+}
+function enterAdmin(){
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('admin-app').style.display = 'flex';
+  loadAllData();
+  loadAdminSettingsIntoUI();
+}
+window.onload = () => {
+  if(sessionStorage.getItem('bd111_admin')) enterAdmin();
+};
+
+/* ============ SECTION SWITCH ============ */
+function switchSection(tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sec = document.getElementById('sec-'+tab);
+  if(sec) sec.classList.add('active');
+  const nav = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+  if(nav) nav.classList.add('active');
+  const titles = {dashboard:'Dashboard',users:'Users',deposits:'Deposits',withdrawals:'Withdrawals',banners:'Banners',games:'Games',jackpot:'Jackpot',codes:'Gift Codes',support:'Support Links',autopay:'Auto Pay',settings:'Settings',developer:'Developer'};
+  document.getElementById('page-title').innerText = titles[tab] || 'Admin';
+  if(window.innerWidth<=900) toggleSidebar();
+}
+
+/* ============ LOAD DATA (REALTIME) ============ */
+function loadAllData(){
+  loadAutoPayData();
+  db.ref('settings/autoPay').on('value', snap=>applyAutoPaySettings(snap.val()||{}));
+  // Users
+  usersListener = db.ref('users').on('value', snap=>{
+    allUsers = snap.val() || {};
+    renderUsers(); updateDashboard();
+  });
+  // Deposits
+  depositsListener = db.ref('deposits').on('value', snap=>{
+    allDeposits = snap.val() || {};
+    renderDeposits(); renderRecentPendingDeposits(); updateDashboard();
+  });
+  // Withdrawals
+  withdrawalsListener = db.ref('withdrawals').on('value', snap=>{
+    allWithdrawals = snap.val() || {};
+    renderWithdrawals(); updateDashboard();
+  });
+  // Banners
+  db.ref('banners').on('value', snap=>{ allBanners = snap.val()||{}; renderBanners(); });
+  // Games
+  db.ref('admin_games').on('value', snap=>{ allAdminGames = snap.val()||{}; renderAdminGames(); }, err=>{ console.error('admin_games listener failed:',err); toast('Games load failed: '+(err&&err.message?err.message:'permission denied'),'error'); });
+  // Jackpot
+  db.ref('jackpot/amount').on('value', snap=>{
+    document.getElementById('jackpot-input').value = snap.val() || 117142873.67;
+  });
+  // Codes
+  db.ref('codes').on('value', snap=>{ allCodes = snap.val()||{}; renderCodes(); });
+  // Support
+  db.ref('settings/support').on('value', snap=>{
+    const d = snap.val()||{};
+    document.getElementById('sup-whatsapp').value = d.whatsapp||'';
+    document.getElementById('sup-facebook').value = d.facebook||'';
+    document.getElementById('sup-telegram').value = d.telegram||'';
+  });
+}
+
+/* ============ DASHBOARD ============ */
+function updateDashboard(){
+  const userKeys = Object.keys(allUsers);
+  document.getElementById('st-users').innerText = userKeys.length;
+  let totalBal = 0;
+  userKeys.forEach(k=> totalBal += Number(allUsers[k].balance)||0);
+  document.getElementById('st-balance').innerText = fmt(totalBal);
+
+  const today = new Date().toISOString().split('T')[0];
+  let depToday=0, wdToday=0, pendDep=0, pendWd=0;
+  Object.values(allDeposits).forEach(d=>{
+    if(d.status==='pending') pendDep++;
+    if(d.status==='approved' && (d.timestamp||'').startsWith(today)) depToday += Number(d.amount)||0;
+  });
+  Object.values(allWithdrawals).forEach(w=>{
+    if(w.status==='pending') pendWd++;
+    if(w.status==='approved' && (w.timestamp||'').startsWith(today)) wdToday += Number(w.amount)||0;
+  });
+  document.getElementById('st-dep-today').innerText = fmt(depToday);
+  document.getElementById('st-wd-today').innerText = fmt(wdToday);
+  document.getElementById('st-pending-dep').innerText = pendDep;
+  document.getElementById('st-pending-wd').innerText = pendWd;
+
+  const bd = document.getElementById('badge-deposits');
+  const bw = document.getElementById('badge-withdrawals');
+  if(pendDep>0){ bd.classList.remove('hidden'); bd.innerText=pendDep; } else bd.classList.add('hidden');
+  if(pendWd>0){ bw.classList.remove('hidden'); bw.innerText=pendWd; } else bw.classList.add('hidden');
+}
+
+/* ============ RECENT PENDING DEPOSITS ============ */
+function renderRecentPendingDeposits(){
+  const tbody = document.getElementById('recent-deposits');
+  const pend = Object.entries(allDeposits).filter(([_,d])=>d.status==='pending')
+    .sort((a,b)=> new Date(b[1].timestamp)-new Date(a[1].timestamp)).slice(0,5);
+  if(!pend.length){ tbody.innerHTML = '<tr><td colspan="5" class="empty"><i class="fas fa-inbox"></i>No pending deposits</td></tr>'; return; }
+  tbody.innerHTML = pend.map(([id,d])=>`<tr>
+    <td>${esc(d.user_phone)}</td>
+    <td>${esc(d.method)}</td>
+    <td style="color:var(--gold);font-weight:bold">${fmt(d.amount)}</td>
+    <td>${esc(d.txn_id)}</td>
+    <td style="color:var(--muted);font-size:12px">${timeAgo(d.timestamp)}</td>
+  </tr>`).join('');
+}
+
+/* ============ USERS ============ */
+let userSearchQuery = '';
+function filterUsers(){ userSearchQuery = document.getElementById('user-search').value.trim().toLowerCase(); renderUsers(); }
+function renderUsers(){
+  const tbody = document.getElementById('users-tbody');
+  let entries = Object.entries(allUsers);
+  if(userSearchQuery){
+    entries = entries.filter(([phone,u])=> phone.toLowerCase().includes(userSearchQuery) || String(u.uid||'').includes(userSearchQuery));
+  }
+  entries.sort((a,b)=> new Date(b[1].joined||0)-new Date(a[1].joined||0));
+  if(!entries.length){ tbody.innerHTML = '<tr><td colspan="6" class="empty"><i class="fas fa-users"></i>No users found</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([phone,u])=>`<tr>
+    <td><strong>${esc(phone)}</strong></td>
+    <td>${esc(u.uid)}</td>
+    <td style="color:var(--gold);font-weight:bold">${fmt(u.balance)}</td>
+    <td style="color:var(--muted);font-size:12px">${esc(u.joined||'-')}</td>
+    <td>${u.banned ? '<span class="pill rejected">Banned</span>' : '<span class="pill approved">Active</span>'}</td>
+    <td class="actions-cell">
+      <button class="view" onclick="openEditUser('${esc(phone)}')"><i class="fas fa-edit"></i> Edit</button>
+      <button class="delete" onclick="deleteUser('${esc(phone)}')"><i class="fas fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+function openEditUser(phone){
+  const u = allUsers[phone]; if(!u) return;
+  editingUserId = phone;
+  document.getElementById('user-phone').value = phone;
+  document.getElementById('user-uid').value = u.uid||'';
+  document.getElementById('user-balance').value = u.balance||0;
+  document.getElementById('user-banned').value = u.banned ? 'true' : 'false';
+  document.getElementById('user-password').value = '';
+  openModal('modal-user');
+}
+function saveUser(){
+  if(!editingUserId) return;
+  const bal = parseFloat(document.getElementById('user-balance').value)||0;
+  const banned = document.getElementById('user-banned').value === 'true';
+  const newPw = document.getElementById('user-password').value.trim();
+  const updates = { balance: bal, banned: banned };
+  if(newPw) updates.password = newPw;
+  db.ref('users/'+editingUserId).update(updates).then(()=>{
+    toast('User updated','success'); closeModal('modal-user');
+  }).catch(e=>toast('Error: '+e.message,'error'));
+}
+function deleteUser(phone){
+  if(!confirm('Delete user '+phone+'? This cannot be undone!')) return;
+  db.ref('users/'+phone).remove().then(()=>toast('User deleted','success'));
+}
+
+/* ============ DEPOSITS ============ */
+function filterDeposits(f){ depositFilter=f; renderDeposits(); }
+function renderDeposits(){
+  const tbody = document.getElementById('deposits-tbody');
+  let entries = Object.entries(allDeposits);
+  if(depositFilter!=='all') entries = entries.filter(([_,d])=>d.status===depositFilter);
+  entries.sort((a,b)=> new Date(b[1].timestamp)-new Date(a[1].timestamp));
+  if(!entries.length){ tbody.innerHTML = '<tr><td colspan="8" class="empty"><i class="fas fa-inbox"></i>No deposits</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([id,d])=>{
+    const isPend = d.status==='pending';
+    return `<tr>
+      <td><strong>${esc(d.user_phone)}</strong></td>
+      <td>${esc(d.method)}</td>
+      <td>${esc(d.channel||'-')}</td>
+      <td style="color:var(--gold);font-weight:bold">${fmt(d.amount)}</td>
+      <td style="font-family:monospace;font-size:12.5px">${esc(d.txn_id)}</td>
+      <td style="color:var(--muted);font-size:12px">${timeAgo(d.timestamp)}</td>
+      <td><span class="pill ${d.status}">${d.status}</span></td>
+      <td class="actions-cell">
+        ${isPend ? `
+          <button class="approve" onclick="approveDeposit('${id}')"><i class="fas fa-check"></i> Approve</button>
+          <button class="reject" onclick="rejectDeposit('${id}')"><i class="fas fa-times"></i> Reject</button>
+        ` : `<button class="delete" onclick="deleteDeposit('${id}')"><i class="fas fa-trash"></i></button>`}
+      </td>
+    </tr>`;
+  }).join('');
+}
+function approveDeposit(id){
+  const d = allDeposits[id]; if(!d) return;
+  if(d.status!=='pending') return toast('Already processed','error');
+  if(!d.user_phone || !Number.isFinite(Number(d.amount)) || Number(d.amount)<=0) return toast('Invalid deposit request','error');
+  const phone = d.user_phone;
+  db.ref('users/'+phone+'/balance').once('value').then(snap=>{
+    if (d.status !== 'pending') throw new Error('Already processed');
+    const cur = Number(snap.val())||0;
+    const newBal = cur + Number(d.amount);
+    return Promise.all([
+      db.ref('users/'+phone+'/balance').set(newBal),
+      db.ref('deposits/'+id).update({ status:'approved', processed_at: new Date().toISOString() })
+    ]);
+  }).then(()=>toast('Deposit approved & balance added','success'))
+    .catch(()=>toast('Could not approve deposit. Refresh and check status.','error'));
+}
+function rejectDeposit(id){
+  const d = allDeposits[id]; if(!d) return;
+  if(d.status!=='pending') return toast('Already processed','error');
+  if(!confirm('Reject this deposit?')) return;
+  db.ref('deposits/'+id).update({ status:'rejected', processed_at: new Date().toISOString() });
+  toast('Deposit rejected','success');
+}
+function deleteDeposit(id){
+  if(!confirm('Delete this record permanently?')) return;
+  db.ref('deposits/'+id).remove().then(()=>toast('Deleted','success'));
+}
+
+/* ============ WITHDRAWALS ============ */
+function filterWithdrawals(f){ withdrawalFilter=f; renderWithdrawals(); }
+function renderWithdrawals(){
+  const tbody = document.getElementById('withdrawals-tbody');
+  let entries = Object.entries(allWithdrawals);
+  if(withdrawalFilter!=='all') entries = entries.filter(([_,w])=>w.status===withdrawalFilter);
+  entries.sort((a,b)=> new Date(b[1].timestamp)-new Date(a[1].timestamp));
+  if(!entries.length){ tbody.innerHTML = '<tr><td colspan="8" class="empty"><i class="fas fa-inbox"></i>No withdrawals</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([id,w])=>{
+    const isPend = w.status==='pending';
+    return `<tr>
+      <td><strong>${esc(w.user_phone)}</strong></td>
+      <td>${esc(w.method)}</td>
+      <td>${esc(w.wallet_number||'-')}</td>
+      <td>${esc(w.wallet_name||'-')}</td>
+      <td style="color:var(--red);font-weight:bold">${fmt(w.amount)}</td>
+      <td style="color:var(--muted);font-size:12px">${timeAgo(w.timestamp)}</td>
+      <td><span class="pill ${w.status}">${w.status}</span></td>
+      <td class="actions-cell">
+        ${isPend ? `
+          <button class="approve" onclick="approveWithdrawal('${id}')"><i class="fas fa-check"></i> Approve</button>
+          <button class="reject" onclick="rejectWithdrawal('${id}')"><i class="fas fa-times"></i> Reject & Refund</button>
+        ` : `<button class="delete" onclick="deleteWithdrawal('${id}')"><i class="fas fa-trash"></i></button>`}
+      </td>
+    </tr>`;
+  }).join('');
+}
+function approveWithdrawal(id){
+  const w = allWithdrawals[id]; if(!w) return;
+  if(w.status!=='pending') return toast('Already processed','error');
+  if(!confirm('Approve this withdrawal? (Funds already deducted)')) return;
+  db.ref('withdrawals/'+id).update({ status:'approved', processed_at:new Date().toISOString() });
+  toast('Withdrawal approved','success');
+}
+function rejectWithdrawal(id){
+  const w = allWithdrawals[id]; if(!w) return;
+  if(w.status!=='pending') return toast('Already processed','error');
+  if(!confirm('Reject and refund ৳'+w.amount+' to user?')) return;
+  const phone = w.user_phone;
+  db.ref('users/'+phone+'/balance').once('value').then(snap=>{
+    const cur = Number(snap.val())||0;
+    db.ref('users/'+phone).update({ balance: cur + Number(w.amount) });
+    db.ref('withdrawals/'+id).update({ status:'rejected', processed_at:new Date().toISOString() });
+    toast('Withdrawal rejected & refunded','success');
+  });
+}
+function deleteWithdrawal(id){
+  if(!confirm('Delete this record permanently?')) return;
+  db.ref('withdrawals/'+id).remove().then(()=>toast('Deleted','success'));
+}
+
+/* ============ BANNERS ============ */
+function renderBanners(){
+  const tbody = document.getElementById('banners-tbody');
+  const entries = Object.entries(allBanners).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+  if(!entries.length){ tbody.innerHTML = '<tr><td colspan="4" class="empty"><i class="fas fa-images"></i>No banners</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([id,b],i)=>`<tr>
+    <td>${i+1}</td>
+    <td><img src="${esc(b.image)}" style="width:90px;height:50px;object-fit:cover;border-radius:6px;background:#111" onerror="this.style.opacity=0.2"></td>
+    <td style="font-size:12px;color:var(--muted);max-width:280px;word-break:break-all">${esc(b.image)}</td>
+    <td class="actions-cell">
+      <button class="delete" onclick="deleteBanner('${id}')"><i class="fas fa-trash"></i> Delete</button>
+    </td>
+  </tr>`).join('');
+}
+function openBannerModal(){
+  editingBannerId = null;
+  document.getElementById('modal-banner-title').innerText = 'Add Banner';
+  document.getElementById('banner-url').value = '';
+  document.getElementById('banner-order').value = '';
+  openModal('modal-banner');
+}
+function saveBanner(){
+  const url = document.getElementById('banner-url').value.trim();
+  const order = parseInt(document.getElementById('banner-order').value)||0;
+  if(!url) return toast('Enter image URL','error');
+  db.ref('banners').push({ image:url, order, created:new Date().toISOString() }).then(()=>{
+    toast('Banner added','success'); closeModal('modal-banner');
+  });
+}
+function deleteBanner(id){
+  if(!confirm('Delete this banner?')) return;
+  db.ref('banners/'+id).remove().then(()=>toast('Deleted','success'));
+}
+
+/* ============ GAMES ============ */
+/* ============ JACKPOT ============ */
+function saveJackpot(){
+  const v = parseFloat(document.getElementById('jackpot-input').value);
+  if(isNaN(v)||v<0) return toast('Invalid amount','error');
+  db.ref('jackpot/amount').set(v).then(()=>toast('Jackpot updated','success'));
+}
+
+/* ============ CODES ============ */
+function renderCodes(){
+  const tbody = document.getElementById('codes-tbody');
+  const entries = Object.entries(allCodes);
+  if(!entries.length){ tbody.innerHTML = '<tr><td colspan="5" class="empty"><i class="fas fa-gift"></i>No codes</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([code,c])=>`<tr>
+    <td style="font-family:monospace;font-weight:bold;color:var(--gold)">${esc(code)}</td>
+    <td>${fmt(c.amount)}</td>
+    <td>${c.is_active ? '<span class="pill approved">Active</span>' : '<span class="pill rejected">Inactive</span>'}</td>
+    <td style="color:var(--muted);font-size:12px">${timeAgo(c.created)}</td>
+    <td class="actions-cell">
+      <button class="edit" onclick="toggleCode('${esc(code)}')"><i class="fas fa-power-off"></i> ${c.is_active?'Disable':'Enable'}</button>
+      <button class="delete" onclick="deleteCode('${esc(code)}')"><i class="fas fa-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+function openCodeModal(){
+  document.getElementById('code-value').value = '';
+  document.getElementById('code-amount').value = '';
+  document.getElementById('code-active').value = 'true';
+  openModal('modal-code');
+}
+function saveCode(){
+  const code = document.getElementById('code-value').value.trim().toUpperCase();
+  const amount = parseFloat(document.getElementById('code-amount').value);
+  const active = document.getElementById('code-active').value === 'true';
+  if(!code||isNaN(amount)||amount<=0) return toast('Enter valid code and amount','error');
+  db.ref('codes/'+code).once('value').then(snap=>{
+    if(snap.exists()) return toast('Code already exists','error');
+    db.ref('codes/'+code).set({ amount, is_active:active, created:new Date().toISOString() }).then(()=>{
+      toast('Code created','success'); closeModal('modal-code');
+    });
+  });
+}
+function toggleCode(code){
+  const c = allCodes[code]; if(!c) return;
+  db.ref('codes/'+code).update({ is_active: !c.is_active }).then(()=>toast('Updated','success'));
+}
+function deleteCode(code){
+  if(!confirm('Delete code "'+code+'"?')) return;
+  db.ref('codes/'+code).remove().then(()=>toast('Deleted','success'));
+}
+
+/* ============ SUPPORT ============ */
+function saveSupport(){
+ const data={whatsapp:document.getElementById('sup-whatsapp').value.trim(),facebook:document.getElementById('sup-facebook').value.trim(),telegram:document.getElementById('sup-telegram').value.trim(),iconUrl:document.getElementById('sup-icon-url').value.trim()};
+ if(data.iconUrl&&!/^https?:\/\//i.test(data.iconUrl))return toast('Icon URL must start with http:// or https://','error');
+ db.ref('settings/support').set(data).then(()=>toast('Support links saved','success')).catch(e=>toast('Save failed: '+e.message,'error'));
+}
+function loadAdminSettingsIntoUI(){db.ref('settings/support').once('value').then(s=>{const d=s.val()||{};document.getElementById('sup-whatsapp').value=d.whatsapp||'';document.getElementById('sup-facebook').value=d.facebook||'';document.getElementById('sup-telegram').value=d.telegram||'';document.getElementById('sup-icon-url').value=d.iconUrl||'';});renderProfileAvatars();}
+function renderProfileAvatars(){const body=document.getElementById('profile-avatars-tbody');if(!body)return;db.ref('settings/profile_avatars').once('value').then(s=>{const es=Object.entries(s.val()||{});body.innerHTML=es.length?es.map(([id,url])=>`<tr><td><img src="${esc(url)}" style="width:48px;height:48px;border-radius:50%;object-fit:cover"></td><td style="overflow-wrap:anywhere">${esc(url)}</td><td><button class="btn-sm danger" onclick="deleteProfileAvatar('${id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="3" class="empty">No profile pictures added yet</td></tr>';}).catch(()=>body.innerHTML='<tr><td colspan="3" class="empty">Could not load pictures</td></tr>');}
+function addProfileAvatar(){const input=document.getElementById('avatar-url-input'),url=input.value.trim();if(!/^https?:\/\//i.test(url))return toast('Enter a valid http/https image URL','error');const id=db.ref('settings/profile_avatars').push().key;db.ref('settings/profile_avatars/'+id).set(url).then(()=>{input.value='';renderProfileAvatars();toast('Picture added','success');}).catch(e=>toast('Add failed: '+e.message,'error'));}
+function deleteProfileAvatar(id){if(!confirm('Delete this picture?'))return;db.ref('settings/profile_avatars/'+id).remove().then(()=>{renderProfileAvatars();toast('Picture deleted','success');}).catch(e=>toast('Delete failed: '+e.message,'error'));}
+
+
+/* ============ APP DOWNLOAD BAR ============ */
+function saveAppDownload(){
+  const name = document.getElementById('appdl-name').value.trim();
+  const image = document.getElementById('appdl-image').value.trim();
+  const link = document.getElementById('appdl-link').value.trim();
+  const enabled = document.getElementById('appdl-enabled').checked;
+  if(enabled && (!name || !link)) return toast('Enter app name and download link','error');
+  for(const value of [image, link]){
+    if(value && !/^https?:\/\//i.test(value)) return toast('Use a valid http:// or https:// URL','error');
+  }
+  db.ref('settings/appDownload').set({name, image, link, enabled, updatedAt:new Date().toISOString()})
+    .then(()=>toast('App download settings saved','success'))
+    .catch(()=>toast('Could not save app download settings','error'));
+}
+
+/* ============ USER APP IMAGE SETTINGS ============ */
+function saveHomeBanner(){
+  const image = document.getElementById('home-banner-url').value.trim();
+  if(image && !/^https?:\/\//i.test(image)) return toast('Use a valid http:// or https:// image URL','error');
+  db.ref('settings/homeBanner').set({image, updatedAt:new Date().toISOString()})
+    .then(()=>toast('Home banner saved','success'))
+    .catch(()=>toast('Could not save home banner','error'));
+}
+function saveDownloadQr(){
+  const image = document.getElementById('download-qr-url').value.trim();
+  if(image && !/^https?:\/\//i.test(image)) return toast('Use a valid http:// or https:// image URL','error');
+  db.ref('settings/downloadQr').set({image, updatedAt:new Date().toISOString()})
+    .then(()=>toast('QR image saved','success'))
+    .catch(()=>toast('Could not save QR image','error'));
+}
+
+
+const MEMBER_FUNCTIONS = [
+ ['myRewards','My Rewards'],['betHistory','Bet History'],['profitLoss','Profit And Loss'],['depositRecord','Deposit Record'],['withdrawalRecord','Withdrawal Record'],['transactionHistory','Transaction History'],['myAccount','My Account'],['securityCenter','Security Center'],['inviteFriends','Invite Friends'],['mission','Mission'],['rebate','Rebate'],['internalMessage','Internal Message'],['safeBox','Safe Box'],['gifts','Gifts'],['wallet','Wallet'],['suggestion','Suggestion'],['support','Support'],['appDownload','App Download'],['customerService','Customer Service'],['logout','Logout']
+];
+function renderMemberFunctionFields(config={}) {
+ const host=document.getElementById('member-functions-fields'); if(!host) return;
+ host.innerHTML=MEMBER_FUNCTIONS.map(([key,label])=>{const x=config[key]||{};const ph=key==='customerService'?'Customer Service link (https://...)':key==='support'?'Support page link (https://...)':key==='appDownload'?'APK download link (https://...)':key==='wallet'?'Wallet opens Deposit automatically — no URL needed':'Optional external page URL (https://...)';const hint=key==='wallet'?'Opens the User App Deposit section.':key==='customerService'?'Opens the customer support link you set here.':key==='appDownload'?'Opens this APK link; if blank, uses App Download settings above.':key==='support'?'Opens your support page.':'';return `<div style="padding:10px;border:1px solid var(--border);border-radius:10px"><label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="mf-${key}-enabled" ${x.enabled===false?'':'checked'} style="width:16px;height:16px"> <strong>${label}</strong></label><input id="mf-${key}-label" type="text" value="${String(x.label||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" placeholder="Display name (optional)" style="width:100%;margin-bottom:7px"><input id="mf-${key}-url" type="url" value="${String(x.url||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" placeholder="${ph}" style="width:100%">${hint?`<small style="display:block;color:var(--muted);margin-top:6px">${hint}</small>`:''}</div>`}).join('');
+}
+function loadMemberFunctionSettingsAdmin(){db.ref('settings/memberFunctions').once('value').then(s=>renderMemberFunctionFields(s.val()||{})).catch(()=>renderMemberFunctionFields({}));}
+function saveMemberFunctionSettings(){const out={};for(const [key,label] of MEMBER_FUNCTIONS){const enabled=document.getElementById(`mf-${key}-enabled`).checked;const customLabel=document.getElementById(`mf-${key}-label`).value.trim();const url=document.getElementById(`mf-${key}-url`).value.trim();if(url&&!/^https?:\/\//i.test(url))return toast(`Invalid URL for ${label}`,'error');out[key]={enabled,label:customLabel,url};}db.ref('settings/memberFunctions').set(out).then(()=>toast('Member functions saved','success')).catch(()=>toast('Could not save member functions','error'));}
+
+/* ============ AUTO PAY ADMIN ============ */
+function applyAutoPaySettings(d={}){
+  const enabled=document.getElementById('autopay-enabled');
+  const mode=document.getElementById('payment-processing-mode');
+  const badge=document.getElementById('autopay-status-badge');
+  if(enabled) enabled.checked=d.enabled===true;
+  if(mode) mode.value=d.mode==='auto'?'auto':'manual';
+  if(badge){const on=d.enabled===true && d.mode==='auto';badge.textContent=on?'AUTO MODE ON':(d.mode==='manual'?'MANUAL MODE':'AUTO PAY OFF');badge.className='pill '+(on?'approved':'pending');}
+}
+function saveAutoPaySettings(){
+  const enabled=document.getElementById('autopay-enabled').checked;
+  const mode=document.getElementById('payment-processing-mode').value;
+  const payload={enabled,mode,updatedAt:new Date().toISOString()};
+  db.ref('settings/autoPay').set(payload).then(()=>toast('Auto Pay settings saved','success')).catch(e=>toast('Could not save Auto Pay settings: '+e.message,'error'));
+}
+function renderAutoPaySource(data){
+  const body=document.getElementById('autopay-source-tbody'); if(!body)return;
+  const entries=Object.entries(data||{}).filter(([k,v])=>v&&typeof v==='object');
+  if(!entries.length){body.innerHTML='<tr><td colspan="5" class="empty">No XNXANIKPAY records found</td></tr>';return;}
+  body.innerHTML=entries.map(([key,v])=>`<tr><td>${esc(v.agent||'-')}</td><td style="color:var(--gold);font-weight:bold">${fmt(v.amount)}</td><td style="font-family:monospace">${esc(v.txid||'-')}</td><td>${esc(v.type||'-')}</td><td style="font-size:12px">${esc(key)}</td></tr>`).join('');
+}
+function renderAutoPayUsed(data){
+  const body=document.getElementById('autopay-used-tbody'); if(!body)return;
+  const entries=Object.entries(data||{}).filter(([k,v])=>v&&typeof v==='object');
+  if(!entries.length){body.innerHTML='<tr><td colspan="5" class="empty">No used transaction IDs recorded yet</td></tr>';return;}
+  body.innerHTML=entries.map(([key,v])=>`<tr><td style="font-family:monospace">${esc(v.txid||key)}</td><td>${esc(v.user_phone||v.user||'-')}</td><td>${fmt(v.amount)}</td><td>${esc(v.method||'-')}</td><td style="font-size:12px">${esc(v.usedAt||v.timestamp||'-')}</td></tr>`).join('');
+}
+function loadAutoPayData(){
+  db.ref('XNXANIKPAY').once('value').then(s=>renderAutoPaySource(s.val()||{})).catch(()=>{const b=document.getElementById('autopay-source-tbody');if(b)b.innerHTML='<tr><td colspan="5" class="empty">Could not read XNXANIKPAY (check server/path)</td></tr>';});
+  db.ref('autoPay/usedTxids').once('value').then(s=>renderAutoPayUsed(s.val()||{})).catch(()=>{const b=document.getElementById('autopay-used-tbody');if(b)b.innerHTML='<tr><td colspan="5" class="empty">Could not read used transaction IDs</td></tr>';});
+}
+
+/* ============ ADMIN CREDS ============ */
+function loadAdminSettingsIntoUI(){
+  db.ref('settings/autoPay').once('value').then(snap=>applyAutoPaySettings(snap.val()||{})).catch(()=>applyAutoPaySettings({}));
+  loadMemberFunctionSettingsAdmin();
+  db.ref('settings/homeBanner').once('value').then(snap=>{
+    document.getElementById('home-banner-url').value = (snap.val() || {}).image || '';
+  });
+  db.ref('settings/downloadQr').once('value').then(snap=>{
+    document.getElementById('download-qr-url').value = (snap.val() || {}).image || '';
+  });
+  db.ref('settings/appDownload').once('value').then(snap=>{
+    const d = snap.val() || {};
+    document.getElementById('appdl-name').value = d.name || '';
+    document.getElementById('appdl-image').value = d.image || '';
+    document.getElementById('appdl-link').value = d.link || '';
+    document.getElementById('appdl-enabled').checked = d.enabled !== false;
+  });
+  db.ref('admin/credentials').once('value').then(snap=>{
+    const c = snap.val() || DEFAULT_ADMIN;
+    document.getElementById('set-user').value = c.username || '';
+  });
+}
+function saveAdminCreds(){
+  const u = document.getElementById('set-user').value.trim();
+  const p = document.getElementById('set-pass').value.trim();
+  const p2 = document.getElementById('set-pass2').value.trim();
+  if(!u) return toast('Username required','error');
+  if(p && p.length<4) return toast('Password must be 4+ chars','error');
+  if(p && p!==p2) return toast('Passwords do not match','error');
+  const updates = { username: u };
+  if(p) updates.password = p;
+  db.ref('admin/credentials').update(updates).then(()=>{
+    toast('Credentials updated','success');
+    document.getElementById('set-pass').value = '';
+    document.getElementById('set-pass2').value = '';
+  });
+}
+</script>
+</body>
+</html>
